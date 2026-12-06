@@ -1,10 +1,16 @@
 /* ============ EDIT ME ============ */
-const TITLE = "ROOM / 001";
+// Start screen, shown every time the page opens. (Placeholder copy: swap in the real text.)
+const INTRO = {
+  text: "A room, drawn in lines. Move through it sideways by scrolling, dragging or using the arrow keys. Everything in here can be touched: some things just react, others open up into something more.",
+  cta: "Enter",
+};
+
+// Camera on the shelf: press ▶ (play) on its back to flip through these. Missing files show a placeholder.
+const CAMERA_PHOTOS = ["camera/01.jpg","camera/02.jpg","camera/03.jpg","camera/04.jpg","camera/05.jpg"];
 
 // Photos. Drop files in ./photos and set src. Hover a photo to see the original.
 // z:"back" (default) hangs on the wall behind objects; z:"front" sits in front of objects (fridge, desk).
 const PHOTOS = [
-  {x:200,y:262,w:80,h:100,src:"photos/01.jpg",z:"front"},   // on the fridge
   {x:2400,y:190,w:150,h:200,src:"photos/02.jpg"},           // dining wall (skis lean in front of it)
   {x:3020,y:150,w:130,h:170,src:"photos/03.jpg"},           // couch gallery wall
   {x:3170,y:150,w:170,h:120,src:"photos/04.jpg"},
@@ -15,7 +21,7 @@ const PHOTOS = [
   {x:4770,y:125,w:130,h:100,src:"photos/09.jpg"},
   {x:5230,y:190,w:150,h:200,src:"photos/10.jpg"},
   {x:5400,y:250,w:100,h:130,src:"photos/11.jpg"},
-  {x:5085,y:390,w:62,h:78,src:"photos/12.jpg",z:"front"},   // framed photo standing on the desk
+  {x:5085,y:402,w:62,h:78,src:"photos/12.jpg",z:"front"},   // framed photo standing on the desk
 ];
 
 // Window. Curtains start open; clicking anywhere on the window closes/opens them and the next open shows the next view:
@@ -28,18 +34,24 @@ const WINDOWS = [
 const HOTSPOTS = [
   {x:140,y:370,w:170,h:250,t:"fridge",d:"What's on it, what's in it, what it says about you."},
   {x:960,y:395,w:100,h:65,t:"pot on the stove",d:"The thing you cook when no one's watching."},
+  {x:428,y:362,w:124,h:94,t:"sink",d:"Placeholder.",act:"water"},
   {x:632,y:386,w:116,h:70,t:"fruit bowl",d:"Kiwis, bananas, pears. Click to look from above.",act:"bowl"},
+  {x:1310,y:150,w:180,h:330,t:"shelves",d:"Placeholder."},
+  {x:1386,y:346,w:50,h:36,t:"camera",d:"Placeholder. Click to pick it up.",act:"camera"},
   {x:1800,y:495,w:360,h:125,t:"dining table",d:"Who sits here? What gets eaten?"},
-  {x:1830,y:450,w:75,h:50,t:"camera",d:"Placeholder."},
+  {x:1930,y:394,w:66,h:70,t:"flowers",d:"Placeholder.",act:"petal"},
   {x:1925,y:340,w:110,h:50,t:"lamp",d:"Placeholder."},
-  {x:2312,y:225,w:70,h:395,t:"bamboo",d:"Placeholder."},
-  {x:2455,y:250,w:160,h:370,t:"skis",d:"Placeholder."},
+  {x:2265,y:240,w:170,h:380,t:"fig tree",d:"Placeholder.",act:"fig"},
+  {x:2455,y:250,w:160,h:370,t:"skis",d:"Placeholder.",act:"skis"},
   {x:2940,y:420,w:620,h:180,t:"couch",d:"Where you actually rest."},
-  {x:3600,y:370,w:110,h:110,t:"side lamp",d:"Placeholder."},
-  {x:3705,y:380,w:80,h:240,t:"tennis racket",d:"Placeholder."},
+  {x:3600,y:465,w:110,h:155,t:"side table",d:"Placeholder."},
   {x:4780,y:330,w:240,h:150,t:"screen",d:"What you're working on."},
   {x:4640,y:228,w:500,h:34,t:"shelf",d:"Books, objects, small things that matter."},
   {x:5030,y:440,w:40,h:40,t:"mug",d:"Placeholder."},
+  {x:4592,y:330,w:70,h:150,t:"bamboo",d:"Placeholder. Click to rustle the leaves.",act:"bamboo"},
+  {x:4245,y:590,w:190,h:50,t:"dog bed",d:"Placeholder."},
+  {x:5536,y:462,w:66,h:158,t:"tennis racket",d:"Placeholder."},
+  {x:5496,y:588,w:40,h:32,t:"tennis balls",d:"Placeholder.",act:"balls"},
 ];
 
 /* ================================== */
@@ -56,18 +68,18 @@ const G=(cls,ox,oy,inner,extra='')=>`<g class="${cls}" style="transform-origin:$
 const E=(x,y,rx,ry,c='o')=>`<ellipse class="${c}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
 const leaf=(x,y,dx,h)=>P(`M${x} ${y} q${dx} ${-h*.6} ${dx*.2} ${-h} q${-dx*.2+10} ${h*.5} ${-dx*.2+5} ${h} z`,'o');
 
-/* ---------- kettle cycle: quiet -> boil (steam + shake) -> quiet, 8s loop ---------- */
+/* ---------- kettle cycle: quiet -> steam builds -> short shake at the end -> quiet, 12s loop ---------- */
 (function(){
   let css='@keyframes kshake{';
   for(let i=0;i<=200;i++){const p=i/2;let tf='translate(0px,0px) rotate(0deg)';
-    if(p>=36&&p<=76){const sg=i%2?1:-1,amp=Math.min(1,(p-36)/3,(76-p)/3);tf=`translate(${(sg*.9*amp).toFixed(2)}px,0px) rotate(${(sg*.9*amp).toFixed(2)}deg)`}
+    if(p>=72&&p<=84){const sg=i%2?1:-1,amp=Math.min(1,(p-72)/2,(84-p)/2);tf=`translate(${(sg*.9*amp).toFixed(2)}px,0px) rotate(${(sg*.9*amp).toFixed(2)}deg)`}
     css+=`${p}%{transform:${tf}}`}
-  css+='}.kettle{animation:kshake 8s linear infinite}';
+  css+='}.kettle{animation:kshake 12s linear infinite}';
   [0,.33,.66].forEach((ph,k)=>{css+=`@keyframes ks${k}{`;
     for(let p=0;p<=100;p+=1){let o=0,ty=0,wx=0;
-      if(p>=37&&p<=80){const env=Math.min(1,(p-37)/5,(80-p)/6),u=(((p-37)/15)+ph)%1;o=env*Math.sin(Math.PI*u)*.9;ty=-u*46;wx=Math.sin(u*6.3+ph*9)*4}
+      if(p>=25&&p<=88){const env=Math.min(1,(p-25)/22,(88-p)/5),u=(((p-25)/11)+ph)%1;o=env*Math.sin(Math.PI*u)*.9;ty=-u*46;wx=Math.sin(u*6.3+ph*9)*4}
       css+=`${p}%{opacity:${o.toFixed(2)};transform:translate(${(334+k*3+wx).toFixed(1)}px,${(424+ty).toFixed(1)}px)}`}
-    css+=`}.ks${k}{opacity:0;animation:ks${k} 8s linear infinite}`});
+    css+=`}.ks${k}{opacity:0;animation:ks${k} 12s linear infinite}`});
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 })();
 
@@ -107,29 +119,43 @@ s+=R(310,470,590,150)+L(457,470,457,620)+L(605,470,605,620)+L(752,470,752,620);
 [440,590,740].forEach(x=>s+=C(x,500,3,'s'));
 s+=R(300,455,610,15,'s');
 s+=R(430,445,120,10,'ck')+P('M490 445 v-55 q0-22 22-22 h28')+L(540,368,540,380);
-s+=G('kettle',374,455,P('M350 455 q-6-40 24-45 q30 5 24 45z')+P('M398 425 q22 0 22 20')+L(374,410,374,402)+P('M353 436 l-17 -12 l-3 7 l16 14')+C(374,400,3,'s'));
+s+=`<g id="water">`+L(538.5,382,538.5,444,'n wt')+L(541.5,382,541.5,444,'n wt wt2')+P('M529 443 q4 -6 8 0','n spl')+P('M543 443 q4 -6 8 0','n spl spl2')+`</g>`;
+s+=G('kettle',374,455,P('M354 437 L336 424 L332 431 L352 448Z','o')+P('M350 455 q-6-40 24-45 q30 5 24 45z','o')+P('M398 425 q22 0 22 20')+L(374,410,374,402)+C(374,400,3,'s'));
 s+=[0,1,2].map(i=>G('ks ks'+i,0,0,P('M0 0 q-6-9 0-18 q6-9 0-18','n'),`transform:translate(${334+i*3}px,424px)`)).join('');
 s+=P('M840 455 l8 -28 h34 l8 28z','dt')+G('sw',865,427,leaf(865,427,-40,70)+leaf(865,427,40,60)+leaf(865,427,5,85));
 s+=R(900,470,200,150)+R(920,510,160,90,'ck')+L(900,490,1100,490)+C(930,480,3,'s')+C(1070,480,3,'s');
 s+=R(950,400,90,55)+L(945,410,1045,410)+P('M1040 425 h22')+G('steam',990,385,P('M980 385 q-8-14 0-26 q8-14 0-26','n')+P('M1005 385 q-8-14 0-26 q8-14 0-26','n'));
-s+=L(1130,250,1380,250)+R(1150,222,28,28)+R(1190,222,28,28)+P('M1178 232 q10 0 10 10')+G('sw',1330,250,leaf(1330,250,-30,50))+R(1315,236,32,14,'dt');
 // fruit bowl on the counter
 s+=`<g class="bowl" transform="translate(570 310.8) scale(.24)">${BOWL_BACK(1)}${KFRUITS.map(f=>`<g transform="${fTf(f)}">${fruit(f.k,1)}</g>`).join('')}${BOWL_FRONT()}</g>`;
+
+// ---- SHELVES (between kitchen and dining)
+[200,290,380,470].forEach(y=>s+=R(1310,y,180,7,'s'));
+s+=R(1328,156,13,44)+R(1341,148,15,52)+R(1356,162,12,38)+P('M1370 200 l20 -40 l11 5 l-18 35z','o');           // books
+s+=R(1442,186,26,14,'dt')+G('sw',1455,186,leaf(1455,186,-24,42)+leaf(1455,186,22,36)+leaf(1455,186,3,50));        // little plant
+s+=R(1332,268,22,22)+P('M1354 273 q9 0 9 8 q0 8 -9 8')+R(1374,268,22,22)+P('M1396 273 q9 0 9 8 q0 8 -9 8');       // mugs
+s+=R(1428,284,48,6,'o',2)+R(1431,278,42,6,'o',2)+R(1434,272,36,6,'o',2);                                         // plates
+s+=`<g class="k68" transform="translate(1388 380) scale(.68) translate(-1836 -500)">`+R(1836,462,64,38,'o',6)+R(1856,454,24,8,'o',2)+C(1868,482,13)+C(1868,482,5,'s')+R(1886,466,8,5,'s')+P('M1838 470 q-18 34 0 62')+`</g>`; // camera
+s+=R(1330,350,10,30,'dt',4)+R(1446,370,32,10)+R(1450,362,26,8);                                                  // vase, coasters
+s+=R(1326,458,62,12)+R(1330,448,54,10)+R(1328,440,58,8)+R(1438,444,18,26,'o',2)+L(1447,444,1447,438);            // book stack, candle
 
 // ---- DINING
 s+=G('swing',1980,0,L(1980,0,1980,335)+P('M1925 380 q55-70 110 0z','dt')+L(1925,380,2035,380));
 s+=R(1800,500,360,12,'s')+L(1850,512,1850,620)+L(2110,512,2110,620)+L(1850,570,2110,570);
-// camera on the table
-s+=R(1836,462,64,38,'o',6)+R(1856,454,24,8,'o',2)+C(1868,482,13)+C(1868,482,5,'s')+R(1886,466,8,5,'s')+P('M1838 470 q-18 34 0 62');
-// bamboo in a tall vase on the floor
-{const st=[[2330,2322,250],[2338,2344,300],[2346,2338,236],[2354,2366,290],[2360,2356,330]];let b='';
- st.forEach(([x0,x1,top])=>{b+=L(x0,548,x1,top);for(let y=528;y>top+14;y-=26){const u=(548-y)/(548-top),xs=x0+(x1-x0)*u;b+=L(xs-3,y,xs+3,y)}
-  b+=P(`M${x1} ${top+14} q16 -4 26 -24 q-20 4 -26 24z`,'o')+P(`M${x1} ${top+30} q-16 -4 -24 -22 q18 2 24 22z`,'o')});
- s+=G('sw',2345,548,b,'--a:1deg');
- s+=R(2322,545,46,75,'o',8)+R(2326,568,38,48,'dt',4);}
+// flowers in a vase on the table
+{let fi=0;const fl=(cx,cy,r)=>{let f='';for(let i=0;i<6;i++){const a=i/6*Math.PI*2;f+=`<circle class="o pt" data-f="${fi}" cx="${(cx+Math.cos(a)*r*.75).toFixed(1)}" cy="${(cy+Math.sin(a)*r*.75).toFixed(1)}" r="${(r*.5).toFixed(1)}"/>`}fi++;return f+C(cx,cy,r*.36,'dt')};
+ s+=G('sw',1961,464,P('M1959 464 q-4-24 -17 -42')+P('M1961 464 q1-30 3-56')+P('M1963 464 q6-22 20-38')+P('M1950 446 q-10-2 -14-12 q10 0 14 12z','o')+P('M1966 440 q10-4 13-14 q-10 2 -13 14z','o')+fl(1942,420,8)+fl(1964,406,8)+fl(1983,424,7),'--a:1.2deg');
+ s+=P('M1951 500 q-7-16 2-28 v-8 h16 v8 q9 12 2 28z','o');}
+// fiddle-leaf fig in a floor pot
+{let li=0;const lf=(x,y,a,l)=>{const w=l*.36;return `<g class="lf" style="transform-origin:${x}px ${y}px;animation-delay:${(li++%5)*.05}s"><g transform="translate(${x} ${y}) rotate(${a})">`+P(`M0 0 C${w*.4} ${-l*.12} ${w*.7} ${-l*.3} ${w*.6} ${-l*.46} C${w*.55} ${-l*.58} ${w} ${-l*.7} ${w*.85} ${-l*.88} C${w*.7} ${-l*1.02} ${w*.15} ${-l*1.02} 0 ${-l*.96} C${-w*.15} ${-l*1.02} ${-w*.7} ${-l*1.02} ${-w*.85} ${-l*.88} C${-w} ${-l*.7} ${-w*.55} ${-l*.58} ${-w*.6} ${-l*.46} C${-w*.7} ${-l*.3} ${-w*.4} ${-l*.12} 0 0Z`,'o')+L(0,-2,0,-l*.86)+`</g></g>`};
+ let b=P('M2346 554 C2343 500 2350 440 2343 380 C2339 340 2347 300 2344 272')+P('M2343 404 C2326 384 2311 362 2302 336')+P('M2345 352 C2364 334 2380 316 2389 294');
+ [[2342,384,-62,54],[2347,412,62,52],[2343,444,-104,48],[2347,474,108,46],
+  [2302,338,-24,56],[2303,344,-72,52],[2312,358,-112,48],[2389,296,22,56],[2391,302,68,52],[2378,316,112,48],
+  [2340,288,-42,58],[2348,288,38,58],[2338,304,-80,52],[2350,304,78,52],[2344,274,-4,62]].forEach(q=>b+=lf(...q));
+ s+=`<g id="fig">${G('sw',2346,554,G('stk',2346,554,b),'--a:.7deg')}</g>`;
+ s+=P('M2312 620 l7-62 h54 l7 62z','dt')+R(2315,552,62,8,'o',2);}
 // skis + poles leaning in front of the wall photo
 {const ski=(bx,tx,ty)=>{const f=.45,px=bx+(tx-bx)*f,py=620-(620-ty)*f;return P(`M${bx-5} 620 L${tx-5} ${ty+12} Q${tx-3} ${ty} ${tx+11} ${ty-7} Q${tx+4} ${ty+5} ${tx+5} ${ty+12} L${bx+5} 620Z`,'o')+R(px-8,py-7,16,12,'o',2)};
- s+=ski(2478,2523,262)+ski(2496,2541,262)+L(2572,620,2594,372)+L(2584,620,2606,374)+R(2591,356,6,18,'o',3)+R(2603,358,6,18,'o',3)+C(2576,570,5)+C(2588,570,5);}
+ s+=`<g id="skis">`+G('ski1',2478,620,ski(2478,2523,262))+G('ski2',2496,620,ski(2496,2541,262))+`</g>`+L(2572,620,2594,372)+L(2584,620,2606,374)+R(2591,356,6,18,'o',3)+R(2603,358,6,18,'o',3)+C(2573.3,606,5)+C(2585.3,606,5);}
 s+=R(2060,478,22,22)+R(2090,482,18,18);
 s+=R(1695,440,12,100)+R(1695,540,95,10,'s')+L(1700,550,1700,620)+L(1780,550,1780,620);
 s+=R(2255,440,12,100)+R(2170,540,95,10,'s')+L(2180,550,2180,620)+L(2260,550,2260,620);
@@ -139,25 +165,29 @@ s+=P('M2620 620 l10-70 h50 l10 70z','dt')+G('sw sw2',2655,550,leaf(2655,550,-50,
 s+=R(2900,628,900,12,'dt');
 s+=R(3000,420,500,150,'o',40)+R(2980,520,540,70,'o',20)+R(2940,470,70,120,'o',30)+R(3490,470,70,120,'o',30);
 s+=L(3170,440,3170,520)+L(3340,440,3340,520)+L(2990,590,2990,620)+L(3510,590,3510,620);
-s+=P('M3360 520 q30 30 60 70 l60 0 l0-50z','h');
-s+=R(3600,470,110,10,'s')+L(3655,480,3655,620)+L(3620,620,3690,620)+P('M3620 470 l12-70 h46 l12 70z','dt')+L(3655,400,3655,380);
+s+=R(3600,470,110,10,'s')+L(3655,480,3655,620)+L(3620,620,3690,620);
 s+=P('M3800 620 l10-70 h50 l10 70z','dt')+G('sw',3835,550,leaf(3835,550,-60,120)+leaf(3835,550,60,110)+leaf(3835,550,10,150));
-// tennis racket leaning on the side table + ball
-s+=`<g transform="translate(3740 618) rotate(-4)">`+P('M-6 -84 L-1 -84 L-9 -123 L-21 -127Z','o')+P('M6 -84 L1 -84 L9 -123 L21 -127Z','o')+`<polygon class="o" points="-4,-86 4,-86 5.5,-3 -5.5,-3"/>`+R(-7,-6,14,6,'o',2)+[-14,-22,-30,-38,-46,-54,-62,-70,-78].map(y=>L(-4.5,y,4.5,y-5)).join('')+E(0,-172,41,55,'o')+E(0,-172,36,50,'gd')+P('M-15 -124 Q0 -113 15 -124')+`</g>`;
-s+=C(3702,612,8)+P('M3695 608 q7 8 14 0');
+// tennis racket, upside down against the wall by the exit door, + balls
+s+=`<g class="k66" transform="translate(5568 470.2) rotate(177) scale(.66)">`+P('M-6 -84 L-1 -84 L-9 -123 L-21 -127Z','o')+P('M6 -84 L1 -84 L9 -123 L21 -127Z','o')+`<polygon class="o" points="-4,-86 4,-86 5.5,-3 -5.5,-3"/>`+R(-7,-6,14,6,'o',2)+[-14,-22,-30,-38,-46,-54,-62,-70,-78].map(y=>L(-4.5,y,4.5,y-5)).join('')+E(0,-172,41,55,'o')+E(0,-172,36,50,'gd')+P('M-15 -124 Q0 -113 15 -124')+`</g>`;
 
 // ---- DESK
 s+=R(4150,120,380,330,'n')+R(4130,450,420,12,'s');
 s+=R(4640,250,500,8,'s');
-[[4660,40,16],[4678,50,14],[4694,34,18],[4714,46,14]].forEach(b=>s+=R(b[0],258-b[1],b[2],b[1],'o'));
-s+=R(4760,238,26,20)+G('sw',4900,250,leaf(4900,250,-20,40))+R(4890,236,22,14,'dt')+C(5050,243,14)+C(5086,243,14,'dt');
+[[4660,40,16],[4678,50,14],[4694,34,18],[4714,46,14]].forEach(b=>s+=R(b[0],250-b[1],b[2],b[1],'o'));
+s+=R(4760,230,26,20)+G('sw',4901,238,leaf(4901,238,-20,40))+R(4890,236,22,14,'dt')+C(5050,236,14)+C(5086,236,14,'dt');
 s+=R(4600,480,560,14,'s')+R(4620,494,12,126)+R(4980,494,150,126)+L(4980,536,5130,536)+L(4980,578,5130,578);
 s+=C(5055,515,3,'s')+C(5055,557,3,'s')+C(5055,599,3,'s');
 s+=R(4780,330,240,140,'o',6)+R(4794,344,212,112,'ck')+L(4900,470,4900,480)+L(4860,480,4940,480);
-s+=R(4810,472,150,8,'o')+G('blink',0,0,R(4806,356,6,10,'s'))+P('M5147 448 L5158 468');
+s+=R(4810,472,150,8,'o')+G('blink',0,0,R(4806,356,6,10,'s'))+P('M5147 456 L5158 480');
 s+=R(4650,470,44,10,'s')+L(4672,470,4722,360)+L(4722,360,4782,385)+P('M4772 380 l24-8 l6 18 l-24 8z','o');
-s+=R(5030,452,28,28)+P('M5058 458 q14 0 14 10 q0 10-14 10')+R(4700,462,60,8);
+s+=R(5030,452,28,28)+P('M5058 458 q14 0 14 10 q0 10-14 10')+G('steam msteam',5044,446,P('M5039 447 q-4-7 0-14 q4-7 0-14')+P('M5050 447 q-4-7 0-14 q4-7 0-14'));
+// lucky bamboo on the desk: click to rustle
+{let b='',k=0;const bl=(x,y,dx,dy)=>G('lf',x,y,P(`M${x} ${y} q${dx*.6} ${-dy*.2} ${dx} ${-dy} q${-dx*.7} ${dy*.1} ${-dx} ${dy}z`,'o'),`animation-delay:${(k++%4)*.06}s`);
+ [[4619,450,372],[4627,450,350],[4635,450,384]].forEach(([sx,y0,top])=>{b+=L(sx,y0,sx,top);for(let y=y0-18;y>top+6;y-=19)b+=L(sx-3,y,sx+3,y)});
+ b+=bl(4619,378,-24,20)+bl(4619,386,-21,5)+bl(4627,356,18,22)+bl(4627,362,-16,20)+bl(4627,370,20,4)+bl(4635,390,22,13)+bl(4635,396,19,-3);
+ s+=`<g id="bam">${G('stk',4627,450,b)}</g>`+R(4609,450,36,30,'dt',4);}
 s+=R(4540,540,110,12,'s')+R(4528,420,14,130,'o',6)+L(4595,552,4595,610)+L(4555,612,4635,612);
+{const ball=(bx,by)=>C(bx,by,7.3)+P(`M${bx-6.6} ${by-3} q6.6 6 13.2 0`);s+=ball(5508,612.7)+ball(5523,612.7)+`<g id="tball" style="transform-origin:5515.5px 600.4px">${ball(5515.5,600.4)}</g>`;}
 s+=R(5600,200,160,420,'o')+R(5620,225,120,170,'n')+C(5735,420,4,'s')+T(5612,190,'EXIT');
 
 world.innerHTML=`<div id="floor"></div><div id="back"></div>
@@ -345,10 +375,106 @@ HOTSPOTS.forEach(h=>{
   Object.assign(d.style,{left:h.x+'px',top:h.y+'px',width:h.w+'px',height:h.h+'px'});
   const on=()=>{showCap(h.t,h.d);d.classList.add('on')};
   const off=()=>{cap.classList.remove('show');d.classList.remove('on')};
-  d.onmouseenter=on;d.onmouseleave=off;d.onclick=e=>{e.stopPropagation();if(dragged>6)return;on();if(h.act==='bowl')openZoom()};
+  d.onmouseenter=on;d.onmouseleave=off;d.onclick=e=>{e.stopPropagation();if(dragged>6)return;on();if(ACTS[h.act])ACTS[h.act](e,h,d)};
   world.appendChild(d);
 });
 document.addEventListener('click',()=>cap.classList.remove('show'));
+const restart=(el,c)=>{el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c)};
+const sceneSvg=document.getElementById('scene');
+const ACTS={
+  bowl:()=>openZoom(),
+  camera:()=>openCam(),
+  bamboo:()=>restart(document.getElementById('bam'),'rustle'),
+  fig:()=>restart(document.getElementById('fig'),'rustle'),
+  skis:()=>restart(document.getElementById('skis'),'cross'),
+  water:(()=>{let t=0;return()=>{const w=document.getElementById('water');w.classList.add('on');clearTimeout(t);t=setTimeout(()=>w.classList.remove('on'),4000)}})(),
+  balls:(()=>{let busy=0;return()=>{if(busy)return;busy=1;const b=document.getElementById('tball');   // top ball rolls off the stack, away, and back
+    const k=(dx,dy,r,o,e='ease-in-out')=>({transform:`translate(${dx}px,${dy}px) rotate(${r}deg)`,offset:o,easing:e});
+    b.animate([k(0,0,0,0,'ease-in'),k(-9,2.5,-70,.08,'linear'),k(-14.6,12.3,-120,.14,'ease-out'),k(-150,12.3,-1180,.5),k(-150,12.3,-1180,.62),k(-14.6,12.3,-120,.9,'ease-in'),k(-9,2.5,-70,.95,'ease-out'),k(0,0,0,1)],{duration:5200}).onfinish=()=>busy=0}})(),
+  petal:(e,h,d)=>{   // a petal falls from the flower nearest the click and settles on the table
+    const r=d.getBoundingClientRect(),wx=h.x+(e.clientX-r.left)/r.width*h.w,wy=h.y+(e.clientY-r.top)/r.height*h.h;
+    const ps=[...sceneSvg.querySelectorAll('.pt')].filter(p=>!p.classList.contains('gone'));if(!ps.length)return;
+    const d2=p=>(p.cx.baseVal.value-wx)**2+(p.cy.baseVal.value-wy)**2;const p=ps.sort((a,b)=>d2(a)-d2(b))[0];
+    const cx=p.cx.baseVal.value,cy=p.cy.baseVal.value,pr=p.r.baseVal.value,f=p.cloneNode();p.classList.add('gone');
+    f.classList.add('fall');f.style.transformOrigin=`${cx}px ${cy}px`;sceneSvg.appendChild(f);
+    const dx=(Math.random()-.5)*50,dy=500-pr*.55-cy,sw=Math.random()<.5?-1:1,T=(x,y,sx,sy,o)=>({transform:`translate(${x}px,${y}px) scale(${sx},${sy})`,offset:o});
+    f.animate([T(0,0,1,1,0),T(dx*.3+sw*10,dy*.3,.8,1,.3),T(dx*.6-sw*10,dy*.65,1,.7,.6),T(dx,dy,1.1,.55,1)],{duration:1800,easing:'ease-in',fill:'forwards'})
+     .onfinish=()=>setTimeout(()=>{f.animate([{opacity:1},{opacity:0}],{duration:900,fill:'forwards'}).onfinish=()=>{f.remove();p.classList.remove('gone')}},6000)},
+};
+
+/* ---------- dog (yellow lab): walks between the kitchen, the rug and its bed, then naps ---------- */
+(function(){
+  // local coords: facing right, paws on y=0; ~2.3px per cm, so about 55cm at the shoulder
+  const head=closed=>P('M54 -150 C56 -166 76 -170 88 -162 C94 -158 96 -154 100 -152 L118 -150 C124 -149 126 -142 124 -136 C122 -130 116 -128 108 -128 C98 -126 88 -128 80 -132 C66 -134 56 -140 54 -150Z','o')
+    +P('M66 -158 C58 -156 55 -146 57 -132 C59 -127 64 -127 67 -132 C72 -141 74 -151 72 -158Z','o')
+    +E(122,-145,4.5,3.6,'s')+P('M110 -134 q-8 3 -15 -1')
+    +(closed?`<path class="n ec" d="M84 -155 q5 4 10 0"/><circle class="s eo" cx="89" cy="-155" r="2.4"/>`:C(89,-155,2.4,'s'));
+  const hind=(lx,c)=>`<g class="${c}">`+P(`M${lx-9} -84 C${lx-12} -56 ${lx} -44 ${lx-2} -26 L${lx-4} -7 Q${lx-5} 0 ${lx+3} 0 L${lx+9} 0 Q${lx+14} 0 ${lx+9} -7 L${lx+7} -28 C${lx+10} -46 ${lx+12} -62 ${lx+10} -84Z`,'o')+`</g>`;
+  const fore=(lx,c)=>`<g class="${c}">`+P(`M${lx-7} -82 L${lx-6} -8 Q${lx-7} 0 ${lx+1} 0 L${lx+9} 0 Q${lx+14} 0 ${lx+8} -8 L${lx+7} -82Z`,'o')+`</g>`;
+  const stand=hind(-48,'l0')+fore(46,'l1')+hind(-60,'l2')+fore(32,'l3')
+    +`<g class="tail">`+P('M-64 -106 C-86 -104 -100 -92 -110 -76 C-108 -72 -104 -72 -102 -75 C-94 -88 -82 -96 -64 -96Z','o')+`</g>`
+    +P('M-66 -100 C-60 -114 -30 -114 0 -112 C18 -111 30 -116 40 -122 C50 -132 56 -142 64 -148 L84 -136 C76 -120 66 -100 60 -84 C58 -70 44 -64 26 -66 C6 -70 -22 -70 -40 -72 C-58 -72 -70 -84 -66 -100Z','o')
+    +P('M-34 -74 C-30 -92 -44 -106 -62 -100')+P('M45 -134 L79 -126 L77 -119 L42 -127Z','s')+C(64,-117,3.5)
+    +`<g class="hd">${head(false)}</g>`;
+  const paw=(x0,x1,y)=>P(`M${x0+6} ${y-7} H${x1} a7 7 0 0 1 0 14 H${x0+6} a6 7 0 0 1 0 -14z`,'o');
+  const lie=P('M-74 -12 C-96 -12 -112 -8 -120 -2 C-118 2 -113 2 -108 0 C-98 -3 -86 -4 -74 -4Z','o')+paw(56,108,-12)
+    +`<g class="lb">`+P('M-78 -4 C-86 -28 -66 -56 -30 -56 C0 -57 26 -56 42 -48 C56 -40 60 -22 56 -8 C54 -3 50 0 44 0 L-72 0 C-76 0 -78 -2 -78 -4Z','o')
+    +P('M-24 -2 C-16 -18 -24 -40 -46 -43 C-62 -44 -72 -32 -70 -18')+paw(-30,-8,-7)+`</g>`+paw(44,102,-7)
+    +`<g class="lhd"><g transform="translate(-8 112)">${head(true)}</g></g>`;
+  const BED=[4340,629];
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='dogs';
+  ['width','height'].forEach((k,i)=>svg.setAttribute(k,[W,H][i]));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=R(BED[0]-118,592,236,44,'o',22)+E(BED[0],616,100,12,'dt')
+    +`<g id="dog"><g class="fl"><rect class="hit" x="-124" y="-174" width="252" height="180" fill="transparent"/>`
+    +`<g class="pose ps">${stand}</g><g class="pose pl" style="opacity:0">${lie}</g></g>`
+    +`<g class="zz" style="opacity:0"><text class="tx">z</text><text class="tx">z</text><text class="tx">z</text></g><g class="wp"><text class="tx woof">woof</text></g></g>`
+    +R(BED[0]-122,614,244,24,'o',12);
+  world.appendChild(svg);
+  const dog=svg.querySelector('#dog'),fl=dog.querySelector('.fl'),ps=dog.querySelector('.ps'),pl=dog.querySelector('.pl'),
+    legs=[0,1,2,3].map(i=>dog.querySelector('.l'+i)),tail=dog.querySelector('.tail'),hd=dog.querySelector('.hd'),
+    lb=dog.querySelector('.lb'),lhd=dog.querySelector('.lhd'),ec=dog.querySelector('.ec'),eo=dog.querySelector('.eo'),zz=dog.querySelector('.zz');
+  const LX=[-48,46,-60,32],woof=dog.querySelector('.woof'),wp=dog.querySelector('.wp');
+  const SPOTS=[{x:760,y:634},{x:3250,y:636},{x:BED[0],y:BED[1]+3}];   // kitchen, rug, bed
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  let dx=1180,dy=634,face=-1,st='walk',cur=0,tgt=SPOTS[0],tmr=0,ph=0,t=0,prev=0;
+  const hm=/dog=(\d)/.exec(location.hash);if(hm){cur=+hm[1]%3;tgt=SPOTS[cur];dx=tgt.x;dy=tgt.y;st='sleep';tmr=rnd(35,70)}
+  const lying=()=>st==='rest'||st==='sleep'||st==='wake';
+  const wake=()=>{if(st==='sleep'||st==='rest'){st='wake';tmr=1.3}};
+  const label=()=>showCap('dog',st==='sleep'?'Asleep. Click to wake.':st==='walk'?'On the move.':'Awake.');
+  dog.onmouseenter=label;dog.onmouseleave=()=>cap.classList.remove('show');
+  dog.onclick=e=>{e.stopPropagation();if(dragged>6)return;
+    wp.setAttribute('transform',lying()?`translate(${face*118} -62)`:`translate(${face*132} -170)`);woof.setAttribute('text-anchor',face>0?'start':'end');restart(woof,'go');
+    wake();label()};
+  function step(now){
+    const dt=Math.min(.05,(now-(prev||now))/1000);prev=now;t+=dt;
+    if(st==='walk'){
+      const vx=x/sc,vis=dx>vx-200&&dx<vx+innerWidth/sc+200,sp=vis?140:420,dir=Math.sign(tgt.x-dx)||1;
+      face=dir;dx+=dir*sp*dt;ph+=sp*dt*.055;dy+=(tgt.y-dy)*Math.min(1,dt*1.5);
+      if((tgt.x-dx)*dir<=0){dx=tgt.x;st='sniff';tmr=1}
+    }else if((tmr-=dt)<=0){
+      if(st==='sniff'){st='rest';tmr=2.2}
+      else if(st==='rest'){st='sleep';tmr=rnd(35,70)}
+      else if(st==='sleep')wake();
+      else if(st==='wake'){st='up';tmr=.5}
+      else if(st==='up'){let n;do n=Math.floor(Math.random()*3);while(n===cur);cur=n;tgt=SPOTS[n];st='walk'}
+    }
+    const walking=st==='walk',a=walking?Math.sin(ph)*15:0;
+    legs.forEach((g,i)=>g.setAttribute('transform',`rotate(${(i===0||i===3)?a:-a} ${LX[i]} -80)`));
+    ps.setAttribute('transform',`translate(0 ${walking?(-Math.abs(Math.cos(ph))*2.2).toFixed(2):0})`);
+    tail.setAttribute('transform',`rotate(${(Math.sin(t*(walking?9:6))*(st==='sniff'||st==='up'||walking?12:0)).toFixed(1)} -64 -101)`);
+    hd.setAttribute('transform',st==='sniff'?'rotate(24 60 -128)':'');
+    const asleep=st==='sleep';
+    ps.style.opacity=lying()?0:1;pl.style.opacity=lying()?1:0;
+    lb.setAttribute('transform',`scale(1 ${asleep?(1+.035*Math.sin(t*1.7)).toFixed(4):1})`);
+    lhd.setAttribute('transform',asleep?'':'translate(0 -12) rotate(-6 50 -30)');
+    ec.style.display=asleep?'':'none';eo.style.display=asleep?'none':'';
+    zz.style.opacity=asleep?1:0;zz.setAttribute('transform',`translate(${face*112} -66)`);
+    fl.setAttribute('transform',`scale(${face} 1)`);
+    dog.setAttribute('transform',`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
 
 
 /* ---------- zoomed fruit bowl (top-down) ---------- */
@@ -373,7 +499,9 @@ function zstep(){
     o.r+=(o.rt-o.r)*.2;place(o)});
   zraf=requestAnimationFrame(zstep);
 }
-zs.addEventListener('pointerdown',e=>{const g=e.target.closest('.fr');if(!g)return;const o=g.__o,p=zpt(e);
+let zDownOnFruit=false;
+zs.addEventListener('click',e=>{if(zDownOnFruit)return;const p=zpt(e);if(Math.hypot(p.x-500,p.y-350)>250)closeZoom()});
+zs.addEventListener('pointerdown',e=>{const g=e.target.closest('.fr');zDownOnFruit=!!g;if(!g)return;const o=g.__o,p=zpt(e);
   hold={o,dx:o.x-p.x,dy:o.y-p.y};o.vx=o.vy=0;zf.appendChild(g);g.style.cursor='grabbing';zs.setPointerCapture(e.pointerId)});
 zs.addEventListener('pointermove',e=>{if(!hold)return;const p=zpt(e),o=hold.o,nx=p.x+hold.dx,ny=p.y+hold.dy;
   o.vx=o.vx*.5+(nx-o.x)*.5;o.vy=o.vy*.5+(ny-o.y)*.5;o.x=nx;o.y=ny;clampO(o)});
@@ -383,11 +511,65 @@ zs.addEventListener('dblclick',e=>{const g=e.target.closest('.fr');if(!g)return;
 const openZoom=()=>{zoom.classList.add('on');cap.classList.remove('show');if(!zraf)zstep()};
 const closeZoom=()=>{zoom.classList.remove('on');cancelAnimationFrame(zraf);zraf=0};
 document.getElementById('zclose').onclick=closeZoom;
-addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeZoom();closeCam()}});
 const zoomOn=()=>zoom.classList.contains('on');
 
+/* ---------- camera close-up: a digital camera back; ▶ flips through CAMERA_PHOTOS ---------- */
+const cam=document.getElementById('cam'),cs=document.getElementById('csvg');
+cs.setAttribute('viewBox','0 0 1000 640');
+{const btn=(k,x,y,w,h,lab)=>`<g class="cb" data-k="${k}"><rect class="o bt" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}"/><text class="cl" x="${x+w/2}" y="${y+h/2+4.5}">${lab}</text></g>`;
+ const arr=(k,cx,cy,rot)=>`<g class="cb" data-k="${k}"><circle class="ht" cx="${cx}" cy="${cy}" r="30"/><path class="s bt ar" d="M-9 5 L0 -7 L9 5Z" transform="translate(${cx} ${cy}) rotate(${rot})"/></g>`;
+ cs.innerHTML=`<g id="camg">
+  <rect class="o" x="76" y="172" width="18" height="44" rx="5"/><rect class="o" x="906" y="172" width="18" height="44" rx="5"/>
+  <g class="cb" data-k="power"><rect class="o bt" x="460" y="96" width="56" height="16" rx="6"/></g>
+  <g class="cb" data-k="dial"><rect class="o bt" x="556" y="84" width="104" height="28" rx="4"/>${[0,1,2,3,4,5,6,7,8].map(i=>L(568+i*10,90,568+i*10,106)).join('')}</g>
+  <g class="cb" data-k="shutter"><rect class="o bt" x="700" y="90" width="96" height="22" rx="8"/><rect class="o bt" x="716" y="78" width="64" height="14" rx="7"/></g>
+  <rect class="o" x="90" y="108" width="820" height="446" rx="44"/>
+  <rect class="dt" x="872" y="150" width="20" height="360" rx="10"/>
+  <rect class="o" x="128" y="156" width="508" height="368" rx="16"/>
+  <rect id="cscr" class="s" x="148" y="174" width="468" height="332" rx="5"/>
+  <clipPath id="cclip"><rect x="148" y="174" width="468" height="332" rx="5"/></clipPath>
+  <image id="cimg" x="148" y="174" width="468" height="332" preserveAspectRatio="xMidYMid slice" clip-path="url(#cclip)" style="display:none"/>
+  <path d="M176 196 l60 0 M176 206 l30 0" stroke="#f5f2ec" stroke-width="1.5" opacity=".3" stroke-linecap="round"/>
+  <g id="chud" style="display:none"><rect x="160" y="186" width="120" height="26" rx="3" fill="#1b1b1b" opacity=".75"/><text id="ccnt" class="cl" x="220" y="204" fill="#f5f2ec">01 / 05</text></g>
+  <circle id="cled" class="o" cx="852" cy="132" r="5"/>
+  <text class="cl" x="152" y="545" text-anchor="start" opacity=".55">ROOM CAM / 001</text>
+  ${btn('menu',672,170,84,38,'MENU')}${btn('disp',774,170,84,38,'DISP')}
+  <circle class="o" cx="765" cy="326" r="92"/>
+  ${arr('up',765,262,0)}${arr('right',829,326,90)}${arr('down',765,390,180)}${arr('left',701,326,270)}
+  <g class="cb" data-k="ok"><circle class="o bt" cx="765" cy="326" r="36"/><text class="cl" x="765" y="331">OK</text></g>
+  ${btn('play',672,446,84,38,'▶')}${btn('del',774,446,84,38,'DEL')}
+ </g>`;}
+const cimg=cs.querySelector('#cimg'),cscr=cs.querySelector('#cscr'),chud=cs.querySelector('#chud'),ccnt=cs.querySelector('#ccnt'),cled=cs.querySelector('#cled');
+const camSrc=CAMERA_PHOTOS.map((src,n)=>{const o={src:null};const ph=()=>{const cv=document.createElement('canvas');
+    dither(cv,468,332,3,(u,v)=>.2+.65*sm(.3,.8,fbm(u*3+n*5,v*2.4,n+11)));const g=cv.getContext('2d');g.globalCompositeOperation='destination-over';g.fillStyle='#f5f2ec';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over';g.fillRect(14,cv.height-34,40,22);
+    g.fillStyle='#1b1b1b';g.font='12px ui-monospace,Menlo,monospace';g.fillText(String(n+1).padStart(2,'0'),22,cv.height-18);o.src=cv.toDataURL()};
+  const im=new Image();im.onload=()=>o.src=src;im.onerror=ph;im.src=src;return o});
+let camPlay=false,camI=0;
+const camShow=()=>{chud.style.display=cimg.style.display=camPlay&&camSrc.length?'':'none';cled.setAttribute('class',camPlay?'s':'o');
+  if(!camPlay||!camSrc.length)return;const c=camSrc[camI];cimg.setAttribute('href',c.src||'');
+  ccnt.textContent=`${String(camI+1).padStart(2,'0')} / ${String(camSrc.length).padStart(2,'0')}`};
+const camPress=k=>{const g=cs.querySelector(`.cb[data-k="${k}"]`);if(g){g.classList.add('pr');setTimeout(()=>g.classList.remove('pr'),140)}
+  if(k==='play'){camPlay=!camPlay;camShow()}
+  else if(camPlay&&(k==='right'||k==='left')){camI=(camI+(k==='right'?1:-1)+camSrc.length)%camSrc.length;camShow()}};
+cs.addEventListener('pointerdown',e=>{const g=e.target.closest('.cb');if(g)camPress(g.dataset.k)});
+cam.addEventListener('click',e=>{if(!e.target.closest('#camg'))closeCam()});
+const camOn=()=>cam.classList.contains('on');
+const openCam=()=>{cam.classList.add('on');cap.classList.remove('show')};
+const closeCam=()=>{cam.classList.remove('on');camPlay=false;camShow()};
+document.getElementById('cclose').onclick=e=>{e.stopPropagation();closeCam()};
+addEventListener('keydown',e=>{if(!camOn())return;if(e.key==='ArrowRight')camPress('right');if(e.key==='ArrowLeft')camPress('left');if(e.key==='Enter'||e.key===' ')camPress('play')});
+
+/* ---------- start screen ---------- */
+const intro=document.getElementById('intro');
+intro.querySelector('p').textContent=INTRO.text;intro.querySelector('button').textContent=INTRO.cta+' →';
+const introOn=()=>!intro.classList.contains('off');
+const enter=()=>{intro.classList.add('off')};
+intro.querySelector('button').onclick=e=>{e.stopPropagation();enter()};
+addEventListener('keydown',e=>{if(introOn()&&e.key==='Enter')enter()});
+const blocked=()=>zoomOn()||camOn()||introOn();
+
 /* scrolling */
-document.getElementById('title').firstChild.textContent=TITLE;
 const title=document.getElementById('title');
 let sc=1,x=0,target=0,max=0;
 function size(){sc=innerHeight/H;max=Math.max(0,W*sc-innerWidth);target=Math.min(target,max)}
@@ -395,12 +577,12 @@ addEventListener('resize',size);size();
 if(/zoom/.test(location.hash))openZoom();
 const hv=/v=(\d)/.exec(location.hash);if(hv)WINDOWS.forEach(w=>{w.cur=+hv[1];drawWin(w,0)});
 const hx=/x=(\d+)/.exec(location.hash);if(hx){x=target=Math.min(max,+hx[1]*sc)}
-addEventListener('wheel',e=>{e.preventDefault();if(zoomOn())return;target=Math.min(max,Math.max(0,target+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)))},{passive:false});
-addEventListener('keydown',e=>{const k=e.key;if(zoomOn())return;
+addEventListener('wheel',e=>{e.preventDefault();if(blocked())return;target=Math.min(max,Math.max(0,target+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)))},{passive:false});
+addEventListener('keydown',e=>{const k=e.key;if(blocked())return;
   if(k==='ArrowRight'||k===' ')target+=innerWidth*.4;if(k==='ArrowLeft')target-=innerWidth*.4;
   target=Math.min(max,Math.max(0,target))});
 let drag=null;
-addEventListener('pointerdown',e=>{if(e.target.closest('#zoom'))return;dragged=0;drag={x:e.clientX,t:target};document.body.classList.add('drag')});
+addEventListener('pointerdown',e=>{if(blocked())return;dragged=0;drag={x:e.clientX,t:target};document.body.classList.add('drag')});
 addEventListener('pointermove',e=>{if(drag){dragged=Math.max(dragged,Math.abs(e.clientX-drag.x));target=Math.min(max,Math.max(0,drag.t-(e.clientX-drag.x)))}});
 addEventListener('pointerup',()=>{drag=null;document.body.classList.remove('drag')});
 
