@@ -20,20 +20,20 @@ const ASCII_COLS = 48;   // characters across each cover: more = more detail, sm
 // Camera on the shelf: press ▶ (play) on its back to flip through these. Missing files show a placeholder.
 const CAMERA_PHOTOS = ["camera/01.jpg","camera/02.jpg","camera/03.jpg","camera/04.jpg","camera/05.jpg"];
 
-// Photos. Drop files in ./photos and set src. Hover a photo to see the original.
-// z:"back" (default) hangs on the wall behind objects; z:"front" sits in front of objects (fridge, desk).
+// Photos, drawn as ASCII (hovering sends ripples out from the pointer). The number matches the photo's file name; a missing file shows a numbered placeholder.
+// z:"back" (default) hangs on the wall behind objects; z:"front" sits in front of objects (desk).
 const PHOTOS = [
-  {x:2400,y:190,w:150,h:200,src:"photos/02.jpg"},           // dining wall (skis lean in front of it)
-  {x:3020,y:150,w:130,h:170,src:"photos/03.jpg"},           // couch gallery wall
-  {x:3170,y:150,w:170,h:120,src:"photos/04.jpg"},
-  {x:3170,y:290,w:100,h:90,src:"photos/05.jpg"},
-  {x:3285,y:290,w:55,h:90,src:"photos/06.jpg"},
-  {x:3360,y:150,w:120,h:170,src:"photos/07.jpg"},
-  {x:4660,y:105,w:90,h:120,src:"photos/08.jpg"},            // above desk shelf (books stand in front)
-  {x:4770,y:125,w:130,h:100,src:"photos/09.jpg"},
-  {x:5230,y:190,w:150,h:200,src:"photos/10.jpg"},
-  {x:5400,y:250,w:100,h:130,src:"photos/11.jpg"},
-  {x:5085,y:402,w:62,h:78,src:"photos/12.jpg",z:"front"},   // framed photo standing on the desk
+  {x:2440,y:200,w:260,h:166,src:"photos/01.jpg"},           // 01 dining wall (skis lean in front of it)
+  {x:2958,y:110,w:220,h:145,src:"photos/02.jpg"},           // couch gallery wall
+  {x:3196,y:110,w:128,h:164,src:"photos/03.jpg"},
+  {x:3290,y:292,w:78,h:104,src:"photos/04.jpg"},
+  {x:3122,y:292,w:150,h:104,src:"photos/05.jpg"},
+  {x:3342,y:110,w:200,h:156,src:"photos/06.jpg"},
+  {x:4648,y:116,w:140,h:108,src:"photos/07.jpg"},           // above desk shelf (books stand in front)
+  {x:4806,y:120,w:130,h:100,src:"photos/08.jpg"},
+  {x:5215,y:150,w:168,h:240,src:"photos/09.jpg"},
+  {x:5396,y:226,w:160,h:120,src:"photos/10.jpg"},
+  {x:5062,y:416,w:90,h:64,src:"photos/desk.jpg",z:"front"}, // framed photo standing on the desk
 ];
 
 // Window. Curtains start open; clicking anywhere on the window closes/opens them and the next open shows the next view:
@@ -402,12 +402,13 @@ WINDOWS.forEach((w,n)=>{
 PHOTOS.forEach((p,n)=>{
   const f=document.createElement('div');f.className='frame';
   Object.assign(f.style,{left:p.x+'px',top:p.y+'px',width:p.w+'px',height:p.h+'px'});
-  f.innerHTML='<div class="in"><img alt=""><canvas></canvas></div>';
-  const im=f.querySelector('img'),cv=f.querySelector('canvas'),iw=p.w-16,ih=p.h-16,cell=3;
-  const placeholder=()=>{im.remove();dither(cv,iw,ih,cell,(u,v)=>.25+.6*sm(.3,.8,fbm(u*3+n*7,v*3,n)));
+  f.innerHTML='<div class="in"><canvas></canvas></div>';
+  const cv=f.querySelector('canvas'),iw=p.w-16,ih=p.h-16,cell=3;let ac=null;
+  const placeholder=()=>{dither(cv,iw,ih,cell,(u,v)=>.25+.6*sm(.3,.8,fbm(u*3+n*7,v*3,n)));
     if(p.h>100){const l=document.createElement('div');l.className='ph';l.textContent=String(n+1).padStart(2,'0');f.querySelector('.in').appendChild(l)}};
   const probe=new Image();
-  probe.onload=()=>{im.src=p.src;try{dither(cv,iw,ih,cell,imgFn(probe,iw,ih,cell))}catch(e){cv.remove();im.style.filter='grayscale(1) contrast(1.3)'}};
+  probe.onload=()=>{f.classList.add('ascii');ac=asciiArt(probe,cv,iw,ih,iw,PHOTO_TONE)};   // one character per pixel
+  f.addEventListener('mouseenter',e=>ac&&ac.start(e));f.addEventListener('mousemove',e=>ac&&ac.move(e));f.addEventListener('mouseleave',()=>ac&&ac.stop());
   probe.onerror=placeholder;probe.src=p.src;
   (p.z==='front'?front:back).appendChild(f);
 });
@@ -488,33 +489,47 @@ const COVERS=[
 // Each step lists glyphs of about the same weight, so the hover shimmer swaps symbols without changing the picture.
 const RAMP=[[" "],[".","`","'"],[":",",",";"],["-","~","_"],["=","+"],["+","x","="],["*","x","^"],["%","&"],["#","8"],["@","B","&"]].map(c=>[c,0])
   .concat([["%","&"],["*","x"],["=","+"],[":",";"],[".","'"],[" "]].map(c=>[c,1]));
-function asciiCover(img,cv,size,cols=ASCII_COLS){
-  const k=3,W=Math.round(size*k),cw=W/cols,fs=cw/.6,rows=Math.floor(W/fs);   // monospace glyphs are ~0.6em wide
+const asciiCover=(img,cv,size,cols=ASCII_COLS)=>asciiArt(img,cv,size,size,cols);
+const PHOTO_TONE={eq:.7,sharp:.4,gamma:.8};   // photos: tones spread evenly and lifted, so people and scenes read clearly
+// Any image as ASCII in a w x h box (cropped to fill it). Returns {start,move,stop} for the hover ripples.
+function asciiArt(img,cv,w,h,cols=ASCII_COLS,o={}){
+  const sharp=o.sharp??.8,eq=o.eq??0,gam=o.gamma??1,nl=o.inv===false?10:RAMP.length;   // eq: spread tones evenly (photos); inv:false = glyphs only, no solid cells
+  const k=3,W=Math.round(w*k),Hh=Math.round(h*k),cw=W/cols,fs=cw/.6,rows=Math.floor(Hh/fs);   // monospace glyphs are ~0.6em wide
   const ss=4,sc=document.createElement('canvas');sc.width=cols*ss;sc.height=rows*ss;const sg=sc.getContext('2d');   // supersample, then average per cell
-  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,side=Math.min(iw,ih);sg.drawImage(img,(iw-side)/2,(ih-side)/2,side,side,0,0,sc.width,sc.height);
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,ar=W/(rows*fs),cwI=Math.min(iw,ih*ar),chI=cwI/ar;
+  sg.drawImage(img,(iw-cwI)/2,(ih-chI)/2,cwI,chI,0,0,sc.width,sc.height);
   const d=sg.getImageData(0,0,sc.width,sc.height).data,L=new Float32Array(cols*rows);
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let t=0;for(let y=0;y<ss;y++)for(let x=0;x<ss;x++){const o=((j*ss+y)*sc.width+i*ss+x)*4;t+=.3*d[o]+.59*d[o+1]+.11*d[o+2]}L[j*cols+i]=t/(ss*ss)}
   const S=new Float32Array(L.length);   // unsharp mask so edges and lettering survive
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let t=0,n=0;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const a=i+x,b=j+y;if(a>=0&&b>=0&&a<cols&&b<rows){t+=L[b*cols+a];n++}}
-    S[j*cols+i]=L[j*cols+i]+.8*(L[j*cols+i]-t/n)}
+    S[j*cols+i]=L[j*cols+i]+sharp*(L[j*cols+i]-t/n)}
   const so=[...S].sort((a,b)=>a-b),lo=so[Math.floor(so.length*.03)],hi=so[Math.floor(so.length*.97)];
   const lev=new Uint8Array(cols*rows),alt=new Uint8Array(cols*rows);   // darkness step and glyph choice per cell
-  for(let c=0;c<lev.length;c++){const v=Math.min(1,Math.max(0,(S[c]-lo)/Math.max(1,hi-lo)));lev[c]=Math.min(RAMP.length-1,Math.floor((1-v)*RAMP.length))}
-  cv.width=cv.height=W;const g=cv.getContext('2d'),yo=(W-rows*fs)/2;
+  const rank=c=>{let a=0,b=so.length;while(a<b){const m=(a+b)>>1;if(so[m]<S[c])a=m+1;else b=m}return a/so.length};
+  for(let c=0;c<lev.length;c++){let v=Math.min(1,Math.max(0,(S[c]-lo)/Math.max(1,hi-lo)));if(eq)v=(1-eq)*v+eq*rank(c);v=Math.pow(v,gam);lev[c]=Math.min(nl-1,Math.floor((1-v)*nl))}
+  cv.width=W;cv.height=Hh;const g=cv.getContext('2d'),yo=(Hh-rows*fs)/2;
   g.font=`700 ${fs.toFixed(2)}px ui-monospace,"SF Mono",Menlo,Consolas,monospace`;g.textBaseline='top';
-  const draw=(t=0,amt=0)=>{g.fillStyle='#f5f2ec';g.fillRect(0,0,W,W);
+  // Hover: ripples spread out from the pointer, flipping the tone of the glyphs they pass over.
+  const M=Math.max(W,Hh),SPD=.75*M,LIFE=1.1,BW=.035*M,HALO=.06*M,drops=[];let px=-1e4,py=-1e4,on=false;
+  const draw=(now=0)=>{g.fillStyle='#f5f2ec';g.fillRect(0,0,W,Hh);const live=drops.length||on;
     for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const c=j*cols+i;let l=lev[c];
-      if(amt){const w=Math.sin((i+j)*.45-t*5);if(w>.86&&l<RAMP.length-1)l++;else if(w<-.93&&l>0)l--;   // soft diagonal ripple
-        if(Math.random()<.18*amt)alt[c]=Math.floor(Math.random()*3)}                                       // glyphs flicker between equal-weight shapes
+      if(live){const cx=(i+.5)*cw,cy=yo+(j+.5)*fs;let amp=0;
+        for(const d of drops){const age=(now-d.t)/1000,r=age*SPD,k=(Math.hypot(cx-d.x,cy-d.y)-r)/BW;if(k>-3&&k<3)amp+=Math.exp(-k*k)*(1-age/LIFE)*.8}
+        if(on){const k=Math.hypot(cx-px,cy-py)/HALO;if(k<3)amp+=.3*Math.exp(-k*k)}
+        if(amp>.1){const dl=Math.round(Math.min(1,amp)*2);l=l<nl/2?Math.min(nl-1,l+dl):Math.max(0,l-dl);if(Math.random()<amp*.4)alt[c]=Math.floor(Math.random()*3)}}   // light cells darken, dark cells lighten
       const [set,inv]=RAMP[l],ch=set[alt[c]%set.length],x=i*cw,y=yo+j*fs;
       if(inv){g.fillStyle='#1b1b1b';g.fillRect(x,y,cw+.6,fs+.6);g.fillStyle='#f5f2ec'}else g.fillStyle='#1b1b1b';
       if(ch!==' ')g.fillText(ch,x,y)}};
   draw();
-  let raf=0,t0=0,last=0,fade=0,on=false;
-  const loop=now=>{if(!t0)t0=now;fade=Math.min(1,Math.max(0,fade+(on?.08:-.08)));
-    if(now-last>70){last=now;draw((now-t0)/1000,fade)}
-    if(on||fade>0)raf=requestAnimationFrame(loop);else{raf=0;alt.fill(0);draw()}};
-  return{start(){on=true;if(!raf)raf=requestAnimationFrame(loop)},stop(){on=false}};
+  let raf=0,last=0,lastDrop=0,dx=-1e4,dy=-1e4;
+  const at=e=>{const r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*W;py=(e.clientY-r.top)/r.height*Hh};
+  const drop=now=>{drops.push({x:px,y:py,t:now});if(drops.length>8)drops.shift();lastDrop=now;dx=px;dy=py};
+  const loop=now=>{while(drops.length&&(now-drops[0].t)/1000>LIFE)drops.shift();
+    if(on&&now-lastDrop>180&&Math.hypot(px-dx,py-dy)>.1*M)drop(now);   // moving the pointer keeps sending ripples
+    if(now-last>40){last=now;draw(now)}
+    if(on||drops.length)raf=requestAnimationFrame(loop);else{raf=0;alt.fill(0);draw()}};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+  return{start(e){on=true;if(e)at(e);drop(performance.now());kick()},move(e){at(e)},stop(){on=false;kick()}};
 }
 
 /* records on the ledges */
@@ -523,7 +538,7 @@ const albumEls=ALBUMS.map((a,n)=>{
   Object.assign(f.style,{left:x0+'px',top:y0+'px',width:sz+'px',height:sz+'px'});
   if(COVER_STYLE==='ascii'){f.innerHTML='<canvas class="cv"></canvas>';const cv=f.querySelector('canvas'),im=new Image();let ac=null;
     im.onload=()=>{ac=asciiCover(im,cv,sz-3)};im.onerror=()=>cv.replaceWith(Object.assign(document.createElement('div'),{className:'cv'}));im.src=a.src;
-    f.addEventListener('mouseenter',()=>ac&&ac.start());f.addEventListener('mouseleave',()=>ac&&ac.stop())}
+    f.addEventListener('mouseenter',e=>ac&&ac.start(e));f.addEventListener('mousemove',e=>ac&&ac.move(e));f.addEventListener('mouseleave',()=>ac&&ac.stop())}
   else{f.innerHTML=`<svg class="cv" viewBox="0 0 100 100">${(COVERS[n]||(()=>R(0,0,100,100,'dt')))()}</svg><img alt="">`;const im=f.querySelector('img');
     im.onerror=()=>im.remove();im.src=a.src}
   f.onmouseenter=()=>showCap(a.t,music.cur()===n?'Playing. Click to stop.':'Click to play it on the record player.');
@@ -540,14 +555,20 @@ const music=(()=>{
   function play(n){stop();cur=last=n;albumEls[n].classList.add('on');tt.classList.add('playing');spin()}
   return{play,stop,cur:()=>cur,last:()=>last};
 })();
-/* coffee cup logo: logo.png sampled into a tiny character grid on the cup */
-{const im=new Image();im.onload=()=>{const cols=10,rows=7,ss=10,c=document.createElement('canvas');c.width=cols*ss;c.height=rows*ss;const g=c.getContext('2d');
-   g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data,R_=" .:-=+*%#@";
+/* coffee cup logo: logo.png cropped to the mark, then drawn as a fine character grid on the cup */
+{const im=new Image();im.onload=()=>{
+   const iw=im.naturalWidth,ih=im.naturalHeight,src=document.createElement('canvas');src.width=iw;src.height=ih;const sg=src.getContext('2d');
+   sg.fillStyle='#fff';sg.fillRect(0,0,iw,ih);sg.drawImage(im,0,0);const sd=sg.getImageData(0,0,iw,ih).data;
+   let x0=iw,y0=ih,x1=0,y1=0;for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){const o=(y*iw+x)*4;if(.3*sd[o]+.59*sd[o+1]+.11*sd[o+2]<215){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+   const side=Math.max(x1-x0,y1-y0)+4,cx=(x0+x1)/2,cy=(y0+y1)/2;
+   const cols=22,size=20,k=6,W=size*k,cw=W/cols,fs=cw/.6,rows=Math.floor(W/fs),ss=6;
+   const c=document.createElement('canvas');c.width=cols*ss;c.height=rows*ss;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+   g.drawImage(src,cx-side/2,cy-side/2,side,side,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data;
    const ink=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let t=0;for(let y=0;y<ss;y++)for(let x=0;x<ss;x++){const o=((j*ss+y)*c.width+i*ss+x)*4;t+=1-(.3*d[o]+.59*d[o+1]+.11*d[o+2])/255}ink.push(t/(ss*ss))}
-   const mx=Math.max(...ink)||1;let out='';
-   for(let j=0;j<rows;j++){let line='';for(let i=0;i<cols;i++){const v=Math.pow(ink[j*cols+i]/mx,.7);line+=R_[Math.min(9,Math.round(v*9))]}
-     out+=`<text x="5044.5" y="${(452+j*3.6).toFixed(2)}" text-anchor="middle" xml:space="preserve">${line.replace(/&/g,'&amp;')}</text>`}
-   document.getElementById('cuplogo').innerHTML=out};im.src='logo.png'}
+   const mx=Math.max(...ink)||1,R_=" .:-=+*%#@",out=document.createElement('canvas');out.width=out.height=W;const og=out.getContext('2d');
+   og.font=`800 ${fs.toFixed(2)}px ui-monospace,"SF Mono",Menlo,monospace`;og.textBaseline='top';og.fillStyle='#1b1b1b';const yo=(W-rows*fs)/2;
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const v=Math.min(1,ink[j*cols+i]/mx*1.3);const ch=R_[Math.round(Math.pow(v,.75)*9)];if(ch!==' ')og.fillText(ch,i*cw,yo+j*fs)}
+   document.getElementById('cuplogo').innerHTML=`<image href="${out.toDataURL()}" x="${5044.5-size/2}" y="451" width="${size}" height="${size}"/>`};im.src='logo.png'}
 
 /* desk calendar: today's date */
 {const cd=()=>{const d=new Date();document.getElementById('calD').textContent=d.getDate();
@@ -610,9 +631,9 @@ const ACTS={
     +P('M66 -158 C58 -156 55 -146 57 -132 C59 -127 64 -127 67 -132 C72 -141 74 -151 72 -158Z','o')
     +E(122,-145,4.5,3.6,'s')+P('M110 -134 q-8 3 -15 -1')
     +(closed?`<path class="n ec" d="M84 -155 q5 4 10 0"/><circle class="s eo" cx="89" cy="-155" r="2.4"/>`:C(89,-155,2.4,'s'));
-  const hind=(lx,c)=>`<g class="${c}">`+P(`M${lx-9} -84 C${lx-12} -56 ${lx} -44 ${lx-2} -26 L${lx-4} -7 Q${lx-5} 0 ${lx+3} 0 L${lx+9} 0 Q${lx+14} 0 ${lx+9} -7 L${lx+7} -28 C${lx+10} -46 ${lx+12} -62 ${lx+10} -84Z`,'o')+`</g>`;
+  const hind=(lx,c)=>`<g class="${c}">`+P(`M${lx-9} -94 C${lx-12} -60 ${lx} -44 ${lx-2} -26 L${lx-4} -7 Q${lx-5} 0 ${lx+3} 0 L${lx+9} 0 Q${lx+14} 0 ${lx+9} -7 L${lx+7} -28 C${lx+10} -46 ${lx+12} -62 ${lx+10} -94 Q${lx} -102 ${lx-9} -94Z`,'o')+`</g>`;
   const fore=(lx,c)=>`<g class="${c}">`+P(`M${lx-7} -82 L${lx-6} -8 Q${lx-7} 0 ${lx+1} 0 L${lx+9} 0 Q${lx+14} 0 ${lx+8} -8 L${lx+7} -82Z`,'o')+`</g>`;
-  const stand=hind(-48,'l0')+fore(46,'l1')+hind(-60,'l2')+fore(32,'l3')
+  const stand=hind(-46,'l0')+fore(46,'l1')+hind(-55,'l2')+fore(32,'l3')
     +`<g class="tail">`+P('M-64 -106 C-86 -104 -100 -92 -110 -76 C-108 -72 -104 -72 -102 -75 C-94 -88 -82 -96 -64 -96Z','o')+`</g>`
     +P('M-66 -100 C-60 -114 -30 -114 0 -112 C18 -111 30 -116 40 -122 C50 -132 56 -142 64 -148 L84 -136 C76 -120 66 -100 60 -84 C58 -70 44 -64 26 -66 C6 -70 -22 -70 -40 -72 C-58 -72 -70 -84 -66 -100Z','o')
     +P('M-34 -74 C-30 -92 -44 -106 -62 -100')+P('M45 -134 L79 -126 L77 -119 L42 -127Z','s')+C(64,-117,3.5)
@@ -634,7 +655,7 @@ const ACTS={
   const dog=svg.querySelector('#dog'),fl=dog.querySelector('.fl'),ps=dog.querySelector('.ps'),pl=dog.querySelector('.pl'),
     legs=[0,1,2,3].map(i=>dog.querySelector('.l'+i)),tail=dog.querySelector('.tail'),hd=dog.querySelector('.hd'),
     lb=dog.querySelector('.lb'),lhd=dog.querySelector('.lhd'),ec=dog.querySelector('.ec'),eo=dog.querySelector('.eo'),zz=dog.querySelector('.zz');
-  const LX=[-48,46,-60,32],woof=dog.querySelector('.woof'),wp=dog.querySelector('.wp');
+  const LX=[-46,46,-55,32],LY=[-92,-80,-92,-80],woof=dog.querySelector('.woof'),wp=dog.querySelector('.wp');
   const SPOTS=[{x:760,y:634},{x:3250,y:636},{x:BED[0],y:BED[1]+3}];   // kitchen, rug, bed
   const rnd=(a,b)=>a+Math.random()*(b-a);
   let dx=1180,dy=634,face=-1,st='walk',cur=0,tgt=SPOTS[0],tmr=0,ph=0,t=0,prev=0;
@@ -660,7 +681,7 @@ const ACTS={
       else if(st==='up'){let n;do n=Math.floor(Math.random()*3);while(n===cur);cur=n;tgt=SPOTS[n];st='walk'}
     }
     const walking=st==='walk',a=walking?Math.sin(ph)*15:0;
-    legs.forEach((g,i)=>g.setAttribute('transform',`rotate(${(i===0||i===3)?a:-a} ${LX[i]} -80)`));
+    legs.forEach((g,i)=>g.setAttribute('transform',`rotate(${(i===0||i===3)?a:-a} ${LX[i]} ${LY[i]})`));
     ps.setAttribute('transform',`translate(0 ${walking?(-Math.abs(Math.cos(ph))*2.2).toFixed(2):0})`);
     tail.setAttribute('transform',`rotate(${(Math.sin(t*(walking?9:6))*(st==='sniff'||st==='up'||walking?12:0)).toFixed(1)} -64 -101)`);
     hd.setAttribute('transform',st==='sniff'?'rotate(24 60 -128)':'');
@@ -715,7 +736,7 @@ document.getElementById('zclose').onclick=closeZoom;
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeZoom();closeCam()}});
 const zoomOn=()=>zoom.classList.contains('on');
 
-/* ---------- camera close-up: a digital camera back; ▶ flips through CAMERA_PHOTOS ---------- */
+/* ---------- camera close-up: a digital camera back; ▶ flips through CAMERA_PHOTOS (shown as ASCII) ---------- */
 const cam=document.getElementById('cam'),cs=document.getElementById('csvg');
 cs.setAttribute('viewBox','0 0 1000 640');
 {const btn=(k,x,y,w,h,lab)=>`<g class="cb" data-k="${k}"><rect class="o bt" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}"/><text class="cl" x="${x+w/2}" y="${y+h/2+4.5}">${lab}</text></g>`;
@@ -745,7 +766,7 @@ const cimg=cs.querySelector('#cimg'),cscr=cs.querySelector('#cscr'),chud=cs.quer
 const camSrc=CAMERA_PHOTOS.map((src,n)=>{const o={src:null};const ph=()=>{const cv=document.createElement('canvas');
     dither(cv,468,332,3,(u,v)=>.2+.65*sm(.3,.8,fbm(u*3+n*5,v*2.4,n+11)));const g=cv.getContext('2d');g.globalCompositeOperation='destination-over';g.fillStyle='#f5f2ec';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over';g.fillRect(14,cv.height-34,40,22);
     g.fillStyle='#1b1b1b';g.font='12px ui-monospace,Menlo,monospace';g.fillText(String(n+1).padStart(2,'0'),22,cv.height-18);o.src=cv.toDataURL()};
-  const im=new Image();im.onload=()=>o.src=src;im.onerror=ph;im.src=src;return o});
+  const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');asciiArt(im,cv,468,332,170,PHOTO_TONE);o.src=cv.toDataURL()};im.onerror=ph;im.src=src;return o});
 let camPlay=false,camI=0;
 const camShow=()=>{chud.style.display=cimg.style.display=camPlay&&camSrc.length?'':'none';cled.setAttribute('class',camPlay?'s':'o');
   if(!camPlay||!camSrc.length)return;const c=camSrc[camI];cimg.setAttribute('href',c.src||'');
