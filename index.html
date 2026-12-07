@@ -52,6 +52,29 @@ svg#scene{left:0;top:0;pointer-events:none}
 .cross .ski1{animation:skx1 1.6s ease-in-out}.cross .ski2{animation:skx2 1.6s ease-in-out}
 @keyframes skx1{0%,100%{transform:rotate(0)}40%,55%{transform:rotate(4.5deg)}}
 @keyframes skx2{0%,100%{transform:rotate(0)}40%,55%{transform:rotate(-4.5deg)}}
+.cal{font-family:Helvetica,Arial,sans-serif;fill:var(--ink)}.cring{stroke:var(--bg);stroke-width:.8}
+.album{position:absolute;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;transition:transform .25s}
+.album img,.album canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+.cv{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.cv .o,.cv .n,.cv .s,.cv .dt,.cv .h,.cv .w,.cv .wo{stroke-width:1.9px}
+.cv .w{fill:none;stroke:var(--bg);stroke-linecap:round;stroke-linejoin:round}
+.cv .wo{fill:var(--ink);stroke:var(--bg)}.cv .wf{fill:var(--bg);stroke:none}.cv .k{fill:var(--ink);stroke:none}.cv .wd{fill:url(#wdot);stroke:none}
+.cv text{font-family:var(--mono);fill:var(--ink);letter-spacing:.04em;text-transform:none}.cv text.tw{fill:var(--bg)}
+.album:hover{transform:translateY(-4px)}.album.on{transform:translateY(-6px);outline:1.5px solid var(--accent);outline-offset:3px}
+#tarm{transition:transform 1.2s ease-in-out;transform:rotate(-24deg)}#tt.playing #tarm{transform:rotate(0)}
+#tt.playing #ttled{fill:var(--ink)}
+#tt .nt{opacity:0;font-size:13px}#tt.playing .nt{animation:note 3s ease-out infinite}
+#tt.playing .nt:nth-child(2){animation-delay:-1s}#tt.playing .nt:nth-child(3){animation-delay:-2s}
+@keyframes note{0%{opacity:0;transform:translate(3660px,436px)}20%{opacity:.85}100%{opacity:0;transform:translate(3690px,380px)}}
+#term{position:absolute;cursor:text;overflow:hidden;font:700 10px/1.5 var(--mono);letter-spacing:.04em;text-transform:none;color:var(--bg);
+  text-shadow:0 0 2px var(--ink),0 0 2px var(--ink),0 0 1px var(--ink)}
+#term .tl{position:absolute;inset:0;padding:8px 10px;word-break:break-word;opacity:0}
+#term.on .tl{opacity:1}
+#term .ph{opacity:.7}#term.has .ph{display:none}
+#term .ca{display:inline-block;width:6px;height:11px;margin-bottom:-2px;background:var(--bg);box-shadow:0 0 0 1px var(--ink);animation:blink 1.1s steps(1) infinite}
+#term .sent{opacity:1;animation:sent .9s ease-in forwards}#term .sent .ph{display:none}
+@keyframes sent{to{transform:translateY(-60px);opacity:0}}
+#term input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0}
 .woof{opacity:0;font-size:12px}.woof.go{animation:woof 1s ease-out}
 @keyframes woof{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:translateY(0)}70%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 .msteam{animation:msteam 3s ease-in infinite}
@@ -64,7 +87,7 @@ svg#dogs{left:0;top:0;pointer-events:none;overflow:visible}
 #dog .pose{transition:opacity .35s}
 .zz text{font-size:13px;opacity:0;animation:zz 3.6s ease-out infinite}.zz text:nth-child(2){animation-delay:-1.2s}.zz text:nth-child(3){animation-delay:-2.4s}
 @keyframes zz{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}100%{opacity:0;transform:translate(14px,-34px)}}
-@media (prefers-reduced-motion:reduce){.sw,.swing,.steam,.blink,.curtain,.kettle,.ks,.msteam,.zz text{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#tt .nt,.sw,.swing,.steam,.blink,.curtain,.kettle,.ks,.msteam,.zz text{animation:none!important}}
 #zoom{position:fixed;inset:0;z-index:20;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .4s;
   background-image:radial-gradient(circle,var(--ink) 1px,transparent 1.3px);background-size:26px 26px;background-color:var(--bg)}
 #zoom.on{opacity:1;pointer-events:auto}
@@ -106,7 +129,7 @@ svg#dogs{left:0;top:0;pointer-events:none;overflow:visible}
 .frame .ph{position:absolute;left:8px;bottom:6px;font-size:8px;background:var(--bg);padding:1px 3px}
 .hot{border:1px dashed transparent;cursor:pointer}
 .hot:hover,.hot.on{border-color:var(--accent);background:rgba(31,79,216,.06)}
-#title{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .6s;text-align:center}
+#title{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);pointer-events:none;transition:opacity .6s;text-align:center}
 #title small{display:block;opacity:.55}
 #cap{position:fixed;left:24px;bottom:56px;max-width:340px;pointer-events:none;opacity:0;transition:opacity .25s;line-height:1.6}
 #cap.show{opacity:1}#cap b{color:var(--accent);font-weight:400;display:block}

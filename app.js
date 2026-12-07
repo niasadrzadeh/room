@@ -5,6 +5,18 @@ const INTRO = {
   cta: "Enter",
 };
 
+// Records on the shelves by the couch, left to right, top to bottom. Click one to put it on the record player.
+// t = caption.
+const ALBUMS = [
+  {src:"albums/01.jpg",t:"record 01"},{src:"albums/02.jpg",t:"Charm"},{src:"albums/03.jpg",t:"Immunity"},{src:"albums/04.jpg",t:"Women in Music Pt. III"},
+  {src:"albums/05.jpg",t:"Norman Fucking Rockwell!"},{src:"albums/06.jpg",t:"Pure Heroine"},{src:"albums/07.jpg",t:"record 07"},{src:"albums/08.jpg",t:"Superclean Vol. II"},
+  {src:"albums/09.jpg",t:"record 09"},{src:"albums/10.jpg",t:"record 10"},{src:"albums/11.jpg",t:"record 11"},{src:"albums/12.jpg",t:"record 12"},
+];
+
+// How the record covers are drawn: "ascii" (made from the images above) or "lines" (hand-drawn line versions).
+const COVER_STYLE = "ascii";
+const ASCII_COLS = 48;   // characters across each cover: more = more detail, smaller letters
+
 // Camera on the shelf: press ▶ (play) on its back to flip through these. Missing files show a placeholder.
 const CAMERA_PHOTOS = ["camera/01.jpg","camera/02.jpg","camera/03.jpg","camera/04.jpg","camera/05.jpg"];
 
@@ -44,8 +56,9 @@ const HOTSPOTS = [
   {x:2265,y:240,w:170,h:380,t:"fig tree",d:"Placeholder.",act:"fig"},
   {x:2455,y:250,w:160,h:370,t:"skis",d:"Placeholder.",act:"skis"},
   {x:2940,y:420,w:620,h:180,t:"couch",d:"Where you actually rest."},
-  {x:3600,y:465,w:110,h:155,t:"side table",d:"Placeholder."},
-  {x:4780,y:330,w:240,h:150,t:"screen",d:"What you're working on."},
+  {x:3590,y:474,w:170,h:146,t:"side table",d:"Placeholder."},
+  {x:3606,y:414,w:140,h:56,t:"record player",d:"Pick a record from the shelves. Click here to stop.",act:"turntable"},
+  {x:4700,y:432,w:58,h:48,t:"calendar",d:"Today."},
   {x:4640,y:228,w:500,h:34,t:"shelf",d:"Books, objects, small things that matter."},
   {x:5030,y:440,w:40,h:40,t:"mug",d:"Placeholder."},
   {x:4592,y:330,w:70,h:150,t:"bamboo",d:"Placeholder. Click to rustle the leaves.",act:"bamboo"},
@@ -165,8 +178,14 @@ s+=P('M2620 620 l10-70 h50 l10 70z','dt')+G('sw sw2',2655,550,leaf(2655,550,-50,
 s+=R(2900,628,900,12,'dt');
 s+=R(3000,420,500,150,'o',40)+R(2980,520,540,70,'o',20)+R(2940,470,70,120,'o',30)+R(3490,470,70,120,'o',30);
 s+=L(3170,440,3170,520)+L(3340,440,3340,520)+L(2990,590,2990,620)+L(3510,590,3510,620);
-s+=R(3600,470,110,10,'s')+L(3655,480,3655,620)+L(3620,620,3690,620);
-s+=P('M3800 620 l10-70 h50 l10 70z','dt')+G('sw',3835,550,leaf(3835,550,-60,120)+leaf(3835,550,60,110)+leaf(3835,550,10,150));
+s+=R(3590,468,170,10,'s')+L(3604,478,3604,620)+L(3746,478,3746,620)+R(3598,578,154,6,'s');
+// record player (spins and the arm drops when a record plays)
+s+=`<g id="tt">`+R(3606,446,138,22,'o',3)+R(3612,468,10,3,'s')+R(3728,468,10,3,'s')+C(3622,457,3,'s')+`<circle id="ttled" class="o" cx="3634" cy="457" r="2.5"/>`
+  +E(3668,444,50,7,'o')+E(3668,442,46,6,'s')+E(3668,441.5,34,4.3,'n gv')+E(3668,442,11,2.2,'o')+`<ellipse id="ttdot" cx="3668" cy="442" rx="2.2" ry="1" fill="#f5f2ec"/>`
+  +C(3728,440,6)+`<g id="tarm" style="transform-origin:3728px 436px">`+P('M3728 436 L3700 434 L3690 436','n')+R(3683,433,9,5,'s',1)+`</g>`
+  +`<g class="notes"><text class="tx nt">♪</text><text class="tx nt">♫</text><text class="tx nt">♪</text></g></g>`;
+// picture ledges for records (covers face forward; the records themselves are HTML so they can be clicked)
+[294,394,494].forEach(y=>s+=R(3790,y,310,6,'s')+R(3790,y-8,310,8,'o',1));
 // tennis racket, upside down against the wall by the exit door, + balls
 s+=`<g class="k66" transform="translate(5568 470.2) rotate(177) scale(.66)">`+P('M-6 -84 L-1 -84 L-9 -123 L-21 -127Z','o')+P('M6 -84 L1 -84 L9 -123 L21 -127Z','o')+`<polygon class="o" points="-4,-86 4,-86 5.5,-3 -5.5,-3"/>`+R(-7,-6,14,6,'o',2)+[-14,-22,-30,-38,-46,-54,-62,-70,-78].map(y=>L(-4.5,y,4.5,y-5)).join('')+E(0,-172,41,55,'o')+E(0,-172,36,50,'gd')+P('M-15 -124 Q0 -113 15 -124')+`</g>`;
 
@@ -178,9 +197,16 @@ s+=R(4760,230,26,20)+G('sw',4901,238,leaf(4901,238,-20,40))+R(4890,236,22,14,'dt
 s+=R(4600,480,560,14,'s')+R(4620,494,12,126)+R(4980,494,150,126)+L(4980,536,5130,536)+L(4980,578,5130,578);
 s+=C(5055,515,3,'s')+C(5055,557,3,'s')+C(5055,599,3,'s');
 s+=R(4780,330,240,140,'o',6)+R(4794,344,212,112,'ck')+L(4900,470,4900,480)+L(4860,480,4940,480);
-s+=R(4810,472,150,8,'o')+G('blink',0,0,R(4806,356,6,10,'s'))+P('M5147 456 L5158 480');
+s+=R(4810,472,150,8,'o')+`<g id="idlecur">`+G('blink',0,0,R(4806,356,6,10,'s'))+`</g>`+P('M5147 456 L5158 480');
 s+=R(4650,470,44,10,'s')+L(4672,470,4722,360)+L(4722,360,4782,385)+P('M4772 380 l24-8 l6 18 l-24 8z','o');
 s+=R(5030,452,28,28)+P('M5058 458 q14 0 14 10 q0 10-14 10')+G('steam msteam',5044,446,P('M5039 447 q-4-7 0-14 q4-7 0-14')+P('M5050 447 q-4-7 0-14 q4-7 0-14'));
+// flip calendar on the desk (shows today's date)
+s+=P('M4700 480 h52 q2 0 2 -3 v-1 q0 -2 -3 -2 h-32 q-6 0 -6 -6 v-24 h-11 v30 q0 3 -2 3 h0 q-2 0 -2 3z','s')
+  +C(4709,443,7,'s')+P('M4705 443 a4 4 0 0 1 8 0 M4706.5 443 a2.5 2.5 0 0 1 5 0','n cring')
+  +P('M4713 436 H4752 q6 0 6 6 v10 H4713z','o')+L(4735,436,4735,452)+L(4735,444,4758,444)
+  +`<text id="calD" class="cal" x="4724" y="450.5" font-size="14" font-weight="700" text-anchor="middle">1</text>`
+  +`<text id="calM" class="cal" x="4746.5" y="442" font-size="5.5" text-anchor="middle">JAN</text>`
+  +`<text id="calW" class="cal" x="4746.5" y="450.5" font-size="6.5" font-weight="700" text-anchor="middle">MON</text>`;
 // lucky bamboo on the desk: click to rustle
 {let b='',k=0;const bl=(x,y,dx,dy)=>G('lf',x,y,P(`M${x} ${y} q${dx*.6} ${-dy*.2} ${dx} ${-dy} q${-dx*.7} ${dy*.1} ${-dx} ${dy}z`,'o'),`animation-delay:${(k++%4)*.06}s`);
  [[4619,450,372],[4627,450,350],[4635,450,384]].forEach(([sx,y0,top])=>{b+=L(sx,y0,sx,top);for(let y=y0-18;y>top+6;y-=19)b+=L(sx-3,y,sx+3,y)});
@@ -197,6 +223,7 @@ world.innerHTML=`<div id="floor"></div><div id="back"></div>
 <pattern id="dot" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#1b1b1b"/></pattern>
 <pattern id="chk" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#1b1b1b"/><rect x="2" y="2" width="2" height="2" fill="#1b1b1b"/></pattern>
 <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#1b1b1b" stroke-width="1.2"/></pattern>
+<pattern id="wdot" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#f5f2ec"/></pattern>
 <pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H5M0 0V5" stroke="#1b1b1b" stroke-width=".6" fill="none"/></pattern>
 </defs>${s}</svg><div id="front"></div>`;
 const back=document.getElementById('back'),front=document.getElementById('front');
@@ -217,6 +244,9 @@ function vnoise(x,y,sd){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,
   const a=hash(xi,yi,sd),b=hash(xi+1,yi,sd),c=hash(xi,yi+1,sd),d=hash(xi+1,yi+1,sd);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 const fbm=(x,y,sd)=>{let t=0,a=.5;for(let o=0;o<4;o++){t+=a*vnoise(x,y,sd);x*=2;y*=2;a/=2}return t};
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function imgFn(img,w,h,cell){const gw=Math.ceil(w/cell),gh=Math.ceil(h/cell),c=document.createElement('canvas');c.width=gw;c.height=gh;
+  const g=c.getContext('2d'),k=Math.max(gw/img.width,gh/img.height),dw=img.width*k,dh=img.height*k;g.drawImage(img,(gw-dw)/2,(gh-dh)/2,dw,dh);
+  const d=g.getImageData(0,0,gw,gh).data;return(u,v,i,j)=>{const o=(j*gw+i)*4,l=(.3*d[o]+.59*d[o+1]+.11*d[o+2])/255;return Math.min(1,Math.max(0,(l-.5)*1.25+.5))}}
 
 /* ---------- window views (procedural, dithered) ---------- */
 const gr=b=>{const v=Math.round(Math.min(1,Math.max(0,b))*255);return `rgb(${v},${v},${v})`};
@@ -369,6 +399,155 @@ PHOTOS.forEach((p,n)=>{
   (p.z==='front'?front:back).appendChild(f);
 });
 
+/* line-drawn covers (100x100), in the room's style; the real cover shows on hover */
+const tx=(x,y,t,sz,ex='')=>`<text x="${x}" y="${y}" font-size="${sz}" ${ex}>${t}</text>`;
+const COVERS=[
+  // 01 white dots receding on black
+  ()=>{let d=R(0,0,100,100,'k');for(let j=0;j<15;j++){const v=j/14,y=100*(1-Math.pow(1-v,1.45))+2,r=2.7*(1-v*.62),dx=9.5*(1-v*.55);
+     for(let x=-dx+(j%2)*dx/2+v*6;x<104;x+=dx)d+=C(x.toFixed(1),y.toFixed(1),r.toFixed(2),'wf')}return d},
+  // 02 lying on a couch, hand in hair, title in the corner
+  ()=>P('M0 72 Q50 66 100 74 L100 100 L0 100Z','dt')+P('M0 87 Q50 81 100 89')+R(0,30,18,44,'dt')
+    +P('M58 80 C66 72 84 70 92 78 C97 85 97 95 95 100 L60 100Z','o')
+    +P('M30 34 C34 17 58 15 67 30 C73 42 70 57 62 65 C58 58 50 56 44 61 C40 50 32 44 30 34Z','h')
+    +P('M44 58 C46 50 58 48 62 56 C66 66 62 76 54 78 C48 78 44 70 44 58Z','o')+C(50,61,1,'s')+C(57.5,60,1,'s')+P('M51 70 q3 1.5 5 0')
+    +P('M14 100 C16 80 18 56 26 38 C28 32 35 30 37 35 C35 45 29 64 27 100Z','o')+P('M26 38 q4 -6 10 -3')
+    +`<g transform="rotate(-16 80 14)">${tx(64,12,'clairo',7.5,'font-style="italic"')}${tx(70,20,'charm',7.5,'font-style="italic"')}</g>`,
+  // 03 white tee against a wall, gilt frame behind
+  ()=>R(52,0,7,90,'n')+L(55.5,0,55.5,90)
+    +P('M0 0 H30 C32 12 30 28 37 40 C30 43 14 41 0 45Z','h')+P('M0 6 C8 4 14 10 14 20 C14 28 8 32 0 32Z','o')+L(5,13,10,13)+P('M4 25 q3 1 5 0')+C(15,25,1.6,'s')
+    +P('M0 46 C10 40 22 40 31 42 C39 44 45 48 51 55 L59 70 L49 74 L45 70 L45 100 L0 100Z','o')+P('M8 44 Q18 50 27 43')+E(18,65,8,5,'dt')
+    +P('M47 73 C49 83 51 92 51 100 L63 100 C63 90 61 80 58 70Z','o')+L(53,86,57,86)+L(53,89,57,89)+L(53,92,57,92)
+    +tx(61,12,'Immunity',7),
+  // 04 deli counter: sign, hanging salami, three in aprons
+  ()=>L(0,6,100,3)+L(0,14,100,10)+[10,36,60,88].map(x=>P(`M${x-4} 0 h8 l-1.5 9 h-5z`,'o')).join('')
+    +[...Array(16)].map((_,i)=>R(4+i*6,38,4,12+(i*7)%9,'s',2)).join('')
+    +R(3,21,31,15,'o')+tx(18.5,27.5,'WOMEN IN MUSIC',3.3,'text-anchor="middle" letter-spacing="0"')+tx(18.5,33.5,'Pt. III',4.6,'text-anchor="middle"')
+    +R(73,21,15,12,'o')+tx(80.5,31,'69',7,'text-anchor="middle"')
+    +[[36,'h'],[52,'s'],[67,'s']].map(([x,hc],i)=>P(`M${x-6} ${50+i} C${x-6} ${42+i} ${x+6} ${42+i} ${x+6} ${50+i} L${x+7} ${62+i} H${x-7}Z`,hc)
+       +C(x,51+i,4.4,'o')+P(`M${x-8} 76 L${x-7} ${62+i} Q${x} ${58+i} ${x+7} ${62+i} L${x+8} 76Z`,'o')+R(x-4,63+i,8,9,'o')).join('')
+    +P('M0 66 L100 79 L100 100 L0 100Z','o')+P('M0 78 L100 91 L100 100 L0 100Z','dt')+L(14,72,44,76)+L(56,79,80,82),
+  // 05 on a boat: comic burst, flag, sea
+  ()=>{let pts='';for(let i=0;i<20;i++){const a=i/20*Math.PI*2,r=i%2?8:16;pts+=`${(20+Math.cos(a)*r*1.25).toFixed(1)},${(15+Math.sin(a)*r).toFixed(1)} `}
+    return P('M0 30 q20 -4 40 0 M50 20 q20 -4 46 0 M0 50 q14 -3 30 0','n')+R(0,80,100,20,'dt')+L(0,80,100,80)
+     +L(11,38,11,100)+R(12,58,17,22,'o')+[62,66,70,74,78].map(y=>L(12,y,29,y)).join('')+R(12,58,8,9,'dt')
+     +P('M54 40 C60 36 76 36 82 42 L86 100 L50 100Z','s')+P('M74 40 L80 2 L87 3 L82 44Z','s')
+     +C(62,28,7,'o')+P('M55 25 C55 16 69 15 70 25 C66 21 60 21 55 25Z','s')
+     +P('M30 64 C34 56 50 54 56 62 L58 100 L28 100Z','h')+C(40,46,6,'o')+P('M34 44 C34 36 46 35 47 43 C44 40 38 40 34 44Z','s')
+     +P('M52 66 L70 70 L70 73 L51 71Z','o')
+     +`<polygon class="o" points="${pts}"/>`+tx(20,17.5,'NFR!',7,'text-anchor="middle" font-weight="700"')
+     +`<g transform="rotate(-80 92 92)">${tx(92,96,'LDR',8,'font-weight="700"')}</g>`},
+  // 06 type on black
+  ()=>R(0,0,100,100,'k')+tx(50,30,'LORDE',10.5,'class="tw" text-anchor="middle" letter-spacing="3"')
+    +tx(50,66,'PURE',10.5,'class="tw" text-anchor="middle" letter-spacing="3"')+tx(50,80,'HEROINE',10.5,'class="tw" text-anchor="middle" letter-spacing="3"'),
+  // 07 looking up at a hand reaching down from the sky
+  ()=>[0,1,2,3,4,5].map(i=>{const a=Math.PI*(.55+i*.16);return L(74,16,(74+Math.cos(a)*40).toFixed(1),(16+Math.sin(a)*40).toFixed(1))}).join('')
+    +P('M62 84 q4 -6 10 -2 q6 -4 11 2 q6 0 6 6 h-27z','o')
+    +P('M33 30 C20 40 10 60 3 82 C12 75 20 73 27 77 C25 62 29 48 37 40Z','s')
+    +P('M40 76 L38 90 C30 92 20 96 16 100 H84 C76 96 64 92 58 90 L56 74','o')
+    +P('M36 38 C46 30 60 34 62 46 C64 58 60 72 50 76 C42 78 36 70 34 60 C32 52 32 44 36 38Z','o')
+    +C(44,48,1.3,'s')+C(54,47,1.3,'s')+E(49,66,3.2,1.6,'s')+P('M34 40 C38 30 52 28 60 34 C52 32 42 34 36 42Z','s')
+    +P('M79 8 L97 -3 L104 6 L87 19Z','s')+E(76,15,11,6,'s')+[0,1,2,3].map(i=>P(`M${68+i*4} ${17+i*1.5} q-5 6 -9 ${12-i}`,'n')).join(''),
+  // 08 night garden, sign in lights, couch by the pool
+  ()=>R(0,0,100,64,'k')+R(0,30,100,34,'wd')+tx(50,22,'The Marías',12,'class="tw" text-anchor="middle" font-style="italic"')
+    +P('M12 56 C12 49 18 47 22 51 L78 51 C82 47 88 49 88 56 L88 70 L12 70Z','h')+L(22,58,78,58)+L(40,58,40,70)+L(60,58,60,70)
+    +P('M24 52 C32 46 58 46 74 50 C66 53 40 54 24 52Z','o')+C(22,54,3,'s')+R(16,70,3,4,'s')+R(81,70,3,4,'s')
+    +R(0,74,100,12,'o')+R(0,86,100,14,'dt')+P('M6 92 q6 -3 12 0 q6 3 12 0 M50 95 q6 -3 12 0 q6 3 12 0')+tx(4,83,'SUPERCLEAN VOL. II',3.8),
+  // 09 underwater, crouched, hair drifting
+  ()=>R(0,0,100,100,'dt')+E(50,92,40,8,'o')
+    +P('M38 32 C44 18 60 10 80 12 C70 16 64 20 60 24 C70 22 80 24 88 30 C76 30 66 32 56 38 C52 40 48 40 46 38Z','s')+C(42,37,6,'o')
+    +P('M43 42 C54 44 60 54 60 66 C60 74 54 78 46 78 C40 74 38 60 40 50Z','s')
+    +P('M46 76 C50 84 58 87 63 82 L65 74','o')+P('M42 48 C37 58 40 66 49 70','o'),
+  // 10 night, a figure lit by a flash
+  ()=>R(0,0,100,100,'k')+L(30,6,33,60,'w')+L(37,10,39,52,'w')
+    +P('M64 58 C64 50 74 50 74 58 C74 64 70 67 69 67 C67 67 64 64 64 58Z','w')+P('M63 56 C60 64 58 72 60 78 M75 56 C78 64 80 70 78 76','w')
+    +P('M62 70 C58 76 56 86 58 96 M72 70 C76 78 78 88 76 96 M60 82 q8 4 16 0','w'),
+  // 11 four instant photos
+  ()=>[[2,2,'s'],[52,2,'h'],[2,52,'s'],[52,52,'s']].map(([x,y,hc])=>R(x,y,46,46,'o')+R(x+4,y+4,38,36,'dt')
+     +P(`M${x+8} ${y+40} C${x+10} ${y+30} ${x+34} ${y+30} ${x+38} ${y+40}Z`,'o')+P(`M${x+14} ${y+18} C${x+14} ${y+8} ${x+32} ${y+8} ${x+32} ${y+18} L${x+32} ${y+24} H${x+14}Z`,hc)
+     +C(x+23,y+21,7,'o')+C(x+20.5,y+20,.9,'s')+C(x+25.5,y+20,.9,'s')).join(''),
+  // 12 two lilies on black
+  ()=>{const lily=(cx,cy,dn)=>[-50,-20,10,40,70,-80].map(a=>`<path class="wo" transform="translate(${cx} ${cy}) rotate(${a+(dn?180:0)})" d="M0 0 C-4 -6 -4 -14 0 -20 C4 -14 4 -6 0 0Z"/>`).join('')+C(cx,cy,2,'wf');
+    return R(0,0,100,100,'k')+L(48,0,48,100,'w')+P('M48 8 q10 -4 14 -12 M48 86 q-12 2 -16 12','w')+lily(48,34,true)+lily(48,70,false)},
+];
+
+/* ascii covers: sample the image into a character grid, stretch contrast, map darkness to character density */
+// light -> dark: ink characters on paper, then (for the darkest tones) paper characters cut out of solid ink cells.
+// Each step lists glyphs of about the same weight, so the hover shimmer swaps symbols without changing the picture.
+const RAMP=[[" "],[".","`","'"],[":",",",";"],["-","~","_"],["=","+"],["+","x","="],["*","x","^"],["%","&"],["#","8"],["@","B","&"]].map(c=>[c,0])
+  .concat([["%","&"],["*","x"],["=","+"],[":",";"],[".","'"],[" "]].map(c=>[c,1]));
+function asciiCover(img,cv,size,cols=ASCII_COLS){
+  const k=3,W=Math.round(size*k),cw=W/cols,fs=cw/.6,rows=Math.floor(W/fs);   // monospace glyphs are ~0.6em wide
+  const ss=4,sc=document.createElement('canvas');sc.width=cols*ss;sc.height=rows*ss;const sg=sc.getContext('2d');   // supersample, then average per cell
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,side=Math.min(iw,ih);sg.drawImage(img,(iw-side)/2,(ih-side)/2,side,side,0,0,sc.width,sc.height);
+  const d=sg.getImageData(0,0,sc.width,sc.height).data,L=new Float32Array(cols*rows);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let t=0;for(let y=0;y<ss;y++)for(let x=0;x<ss;x++){const o=((j*ss+y)*sc.width+i*ss+x)*4;t+=.3*d[o]+.59*d[o+1]+.11*d[o+2]}L[j*cols+i]=t/(ss*ss)}
+  const S=new Float32Array(L.length);   // unsharp mask so edges and lettering survive
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let t=0,n=0;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const a=i+x,b=j+y;if(a>=0&&b>=0&&a<cols&&b<rows){t+=L[b*cols+a];n++}}
+    S[j*cols+i]=L[j*cols+i]+.8*(L[j*cols+i]-t/n)}
+  const so=[...S].sort((a,b)=>a-b),lo=so[Math.floor(so.length*.03)],hi=so[Math.floor(so.length*.97)];
+  const lev=new Uint8Array(cols*rows),alt=new Uint8Array(cols*rows);   // darkness step and glyph choice per cell
+  for(let c=0;c<lev.length;c++){const v=Math.min(1,Math.max(0,(S[c]-lo)/Math.max(1,hi-lo)));lev[c]=Math.min(RAMP.length-1,Math.floor((1-v)*RAMP.length))}
+  cv.width=cv.height=W;const g=cv.getContext('2d'),yo=(W-rows*fs)/2;
+  g.font=`700 ${fs.toFixed(2)}px ui-monospace,"SF Mono",Menlo,Consolas,monospace`;g.textBaseline='top';
+  const draw=(t=0,amt=0)=>{g.fillStyle='#f5f2ec';g.fillRect(0,0,W,W);
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const c=j*cols+i;let l=lev[c];
+      if(amt){const w=Math.sin((i+j)*.45-t*5);if(w>.86&&l<RAMP.length-1)l++;else if(w<-.93&&l>0)l--;   // soft diagonal ripple
+        if(Math.random()<.18*amt)alt[c]=Math.floor(Math.random()*3)}                                       // glyphs flicker between equal-weight shapes
+      const [set,inv]=RAMP[l],ch=set[alt[c]%set.length],x=i*cw,y=yo+j*fs;
+      if(inv){g.fillStyle='#1b1b1b';g.fillRect(x,y,cw+.6,fs+.6);g.fillStyle='#f5f2ec'}else g.fillStyle='#1b1b1b';
+      if(ch!==' ')g.fillText(ch,x,y)}};
+  draw();
+  let raf=0,t0=0,last=0,fade=0,on=false;
+  const loop=now=>{if(!t0)t0=now;fade=Math.min(1,Math.max(0,fade+(on?.08:-.08)));
+    if(now-last>70){last=now;draw((now-t0)/1000,fade)}
+    if(on||fade>0)raf=requestAnimationFrame(loop);else{raf=0;alt.fill(0);draw()}};
+  return{start(){on=true;if(!raf)raf=requestAnimationFrame(loop)},stop(){on=false}};
+}
+
+/* records on the ledges */
+const albumEls=ALBUMS.map((a,n)=>{
+  const f=document.createElement('div');f.className='album';const sz=66,x0=3800+(n%4)*76,y0=[294,394,494][Math.floor(n/4)]-sz;
+  Object.assign(f.style,{left:x0+'px',top:y0+'px',width:sz+'px',height:sz+'px'});
+  if(COVER_STYLE==='ascii'){f.innerHTML='<canvas class="cv"></canvas>';const cv=f.querySelector('canvas'),im=new Image();let ac=null;
+    im.onload=()=>{ac=asciiCover(im,cv,sz-3)};im.onerror=()=>cv.replaceWith(Object.assign(document.createElement('div'),{className:'cv'}));im.src=a.src;
+    f.addEventListener('mouseenter',()=>ac&&ac.start());f.addEventListener('mouseleave',()=>ac&&ac.stop())}
+  else{f.innerHTML=`<svg class="cv" viewBox="0 0 100 100">${(COVERS[n]||(()=>R(0,0,100,100,'dt')))()}</svg><img alt="">`;const im=f.querySelector('img');
+    im.onerror=()=>im.remove();im.src=a.src}
+  f.onmouseenter=()=>showCap(a.t,music.cur()===n?'Playing. Click to stop.':'Click to play it on the record player.');
+  f.onmouseleave=()=>cap.classList.remove('show');
+  f.onclick=e=>{e.stopPropagation();if(dragged>6)return;music.cur()===n?music.stop():music.play(n);f.onmouseenter()};
+  back.appendChild(f);return f});
+
+/* record player: clicking a record sets it spinning (no sound) */
+const music=(()=>{
+  let cur=-1,last=0,raf=0,ang=0;
+  const tt=document.getElementById('tt'),dot=document.getElementById('ttdot');
+  function spin(){ang+=.06;dot.setAttribute('cx',(3668+Math.cos(ang)*26).toFixed(1));dot.setAttribute('cy',(442+Math.sin(ang)*3.4).toFixed(1));raf=requestAnimationFrame(spin)}
+  function stop(){if(cur<0)return;albumEls[cur].classList.remove('on');cur=-1;cancelAnimationFrame(raf);tt.classList.remove('playing')}
+  function play(n){stop();cur=last=n;albumEls[n].classList.add('on');tt.classList.add('playing');spin()}
+  return{play,stop,cur:()=>cur,last:()=>last};
+})();
+/* desk calendar: today's date */
+{const cd=()=>{const d=new Date();document.getElementById('calD').textContent=d.getDate();
+   document.getElementById('calM').textContent=d.toLocaleString('en',{month:'short'}).toUpperCase();
+   document.getElementById('calW').textContent=d.toLocaleString('en',{weekday:'short'}).toUpperCase()};cd();setInterval(cd,60000)}
+
+/* computer: click the screen to type; Enter "sends" the message (it floats away) and you start again */
+const term=document.createElement('div');term.id='term';
+Object.assign(term.style,{left:'4794px',top:'344px',width:'212px',height:'112px'});
+term.innerHTML='<div class="tl"><span class="pr">&gt;</span> <span class="tt"></span><span class="ca"></span><span class="ph">type a message, press enter</span></div><input type="text" maxlength="160" aria-label="Type a message" autocomplete="off" spellcheck="false">';
+front.appendChild(term);
+const tIn=term.querySelector('input'),tTx=term.querySelector('.tt'),tLine=term.querySelector('.tl');
+const typing=()=>document.activeElement===tIn;
+term.onmouseenter=()=>showCap('screen','Click to type a message.');term.onmouseleave=()=>cap.classList.remove('show');
+term.onclick=e=>{e.stopPropagation();if(dragged>6)return;tIn.focus()};
+const idle=document.getElementById('idlecur');
+tIn.onfocus=()=>{term.classList.add('on');idle.style.display='none'};tIn.onblur=()=>{term.classList.remove('on');idle.style.display=''};
+tIn.oninput=()=>{tTx.textContent=tIn.value;term.classList.toggle('has',!!tIn.value)};
+tIn.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')tIn.blur();
+  if(e.key==='Enter'&&tIn.value.trim()){const g=tLine.cloneNode(true);g.classList.add('sent');g.querySelector('.ca')?.remove();term.appendChild(g);
+    g.addEventListener('animationend',()=>g.remove());tIn.value='';tIn.oninput()}};
+
 /* hotspots */
 HOTSPOTS.forEach(h=>{
   const d=document.createElement('div');d.className='hot';
@@ -384,6 +563,7 @@ const sceneSvg=document.getElementById('scene');
 const ACTS={
   bowl:()=>openZoom(),
   camera:()=>openCam(),
+  turntable:()=>{music.cur()>=0?music.stop():music.play(music.last())},
   bamboo:()=>restart(document.getElementById('bam'),'rustle'),
   fig:()=>restart(document.getElementById('fig'),'rustle'),
   skis:()=>restart(document.getElementById('skis'),'cross'),
@@ -578,7 +758,7 @@ if(/zoom/.test(location.hash))openZoom();
 const hv=/v=(\d)/.exec(location.hash);if(hv)WINDOWS.forEach(w=>{w.cur=+hv[1];drawWin(w,0)});
 const hx=/x=(\d+)/.exec(location.hash);if(hx){x=target=Math.min(max,+hx[1]*sc)}
 addEventListener('wheel',e=>{e.preventDefault();if(blocked())return;target=Math.min(max,Math.max(0,target+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)))},{passive:false});
-addEventListener('keydown',e=>{const k=e.key;if(blocked())return;
+addEventListener('keydown',e=>{const k=e.key;if(blocked()||typing())return;
   if(k==='ArrowRight'||k===' ')target+=innerWidth*.4;if(k==='ArrowLeft')target-=innerWidth*.4;
   target=Math.min(max,Math.max(0,target))});
 let drag=null;
