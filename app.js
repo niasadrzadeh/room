@@ -600,7 +600,7 @@ const sceneSvg=document.getElementById('scene');
 const ACTS={
   bowl:()=>openZoom(),
   camera:()=>openCam(),
-  turntable:()=>{music.cur()>=0?music.stop():music.play(music.last())},
+  turntable:()=>{discover('records');music.cur()>=0?music.stop():music.play(music.last())},
   bamboo:()=>{discover('bamboo');restart(document.getElementById('bam'),'rustle')},
   fig:()=>restart(document.getElementById('fig'),'rustle'),
   skis:()=>{discover('skis');restart(document.getElementById('skis'),'cross')},
