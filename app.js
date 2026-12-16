@@ -45,7 +45,7 @@ const WINDOWS = [
 // Clickable objects. t = name, d = description, hint = what clicking does (shown underneath).
 // Leave out d for a title with no description.
 const HOTSPOTS = [
-  {x:328,y:396,w:96,h:62,t:"kettle",d:"Tea has a lot of meaning for me culturally, but is also something I’ve just grown up drinking"},
+  {x:328,y:396,w:96,h:62,t:"kettle",d:"I’ve grown up drinking tea but it always reminds me of my grandmother’s house"},
   {x:960,y:395,w:100,h:65,t:"pot on the stove",d:"I love to cook!"},
   {x:428,y:362,w:124,h:94,t:"sink",act:"water"},
   {x:632,y:386,w:116,h:70,t:"fruit bowl",d:"Some fruit that I like.",hint:"Click to see up close.",act:"bowl"},
