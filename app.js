@@ -1,16 +1,16 @@
 /* ============ EDIT ME ============ */
-// Start screen, shown every time the page opens. (Placeholder copy: swap in the real text.)
+// Start screen, shown every time the page opens.
 const INTRO = {
-  text: "A room, drawn in lines. Move through it sideways by scrolling, dragging or using the arrow keys. Everything in here can be touched: some things just react, others open up into something more.",
+  text: "Hello! Welcome to the Room, a digital representation of me. Recently I’ve been thinking about how we can assign meaning to an object, or how seemingly arbitrary things can tell a person’s story when placed together. The goal of the room is for you to explore: click around the room until you find something interesting. Not everything you click on will have meaning, but most are intentionally placed there and will tell you something about me. Enjoy!",
   cta: "Enter",
 };
 
 // Records on the shelves by the couch, left to right, top to bottom. Click one to put it on the record player.
-// t = caption.
+// t = album, a = artist.
 const ALBUMS = [
-  {src:"albums/01.jpg",t:"record 01"},{src:"albums/02.jpg",t:"Charm"},{src:"albums/03.jpg",t:"Immunity"},{src:"albums/04.jpg",t:"Women in Music Pt. III"},
-  {src:"albums/05.jpg",t:"Norman Fucking Rockwell!"},{src:"albums/06.jpg",t:"Pure Heroine"},{src:"albums/07.jpg",t:"record 07"},{src:"albums/08.jpg",t:"Superclean Vol. II"},
-  {src:"albums/09.jpg",t:"record 09"},{src:"albums/10.jpg",t:"record 10"},{src:"albums/11.jpg",t:"record 11"},{src:"albums/12.jpg",t:"record 12"},
+  {src:"albums/01.jpg",t:"Myth",a:"Beach House"},{src:"albums/02.jpg",t:"Charm",a:"Clairo"},{src:"albums/03.jpg",t:"Immunity",a:"Clairo"},{src:"albums/04.jpg",t:"Women in Music Pt. III",a:"HAIM"},
+  {src:"albums/05.jpg",t:"NFR",a:"Lana Del Rey"},{src:"albums/06.jpg",t:"Pure Heroine",a:"Lorde"},{src:"albums/07.jpg",t:"Imaginal Disk",a:"Magdalena Bay"},{src:"albums/08.jpg",t:"Superclean Vol. II",a:"The Marías"},
+  {src:"albums/09.jpg",t:"Submarine",a:"The Marías"},{src:"albums/10.jpg",t:"Bloodless",a:"Samia"},{src:"albums/11.jpg",t:"Shelly 2",a:"Shelly"},{src:"albums/12.jpg",t:"Nocturne",a:"Wasia Project"},
 ];
 
 // How the record covers are drawn: "ascii" (made from the images above) or "lines" (hand-drawn line versions).
@@ -20,51 +20,46 @@ const ASCII_COLS = 48;   // characters across each cover: more = more detail, sm
 // Camera on the shelf: press ▶ (play) on its back to flip through these. Missing files show a placeholder.
 const CAMERA_PHOTOS = ["camera/01.jpg","camera/02.jpg","camera/03.jpg","camera/04.jpg","camera/05.jpg"];
 
-// Photos, drawn as ASCII (hovering sends ripples out from the pointer). The number matches the photo's file name; a missing file shows a numbered placeholder.
+// Photos, drawn as ASCII (hovering sends ripples out from the pointer). c = caption shown on hover. The number matches the photo's file name; a missing file shows a numbered placeholder.
 // z:"back" (default) hangs on the wall behind objects; z:"front" sits in front of objects (desk).
 const PHOTOS = [
-  {x:2440,y:200,w:260,h:166,src:"photos/01.jpg"},           // 01 dining wall (skis lean in front of it)
-  {x:2958,y:110,w:220,h:145,src:"photos/02.jpg"},           // couch gallery wall
-  {x:3196,y:110,w:128,h:164,src:"photos/03.jpg"},
-  {x:3290,y:292,w:78,h:104,src:"photos/04.jpg"},
-  {x:3122,y:292,w:150,h:104,src:"photos/05.jpg"},
-  {x:3342,y:110,w:200,h:156,src:"photos/06.jpg"},
-  {x:4648,y:116,w:140,h:108,src:"photos/07.jpg"},           // above desk shelf (books stand in front)
-  {x:4806,y:120,w:130,h:100,src:"photos/08.jpg"},
-  {x:5215,y:150,w:168,h:240,src:"photos/09.jpg"},
-  {x:5396,y:226,w:160,h:120,src:"photos/10.jpg"},
-  {x:5062,y:416,w:90,h:64,src:"photos/desk.jpg",z:"front"}, // framed photo standing on the desk
+  {x:2440,y:200,w:260,h:166,src:"photos/01.jpg",c:"My friend and I in Dolores Park in SF"},           // 01 dining wall (skis lean in front of it)
+  {x:2958,y:110,w:220,h:145,src:"photos/02.jpg",c:"Me and friends"},           // couch gallery wall
+  {x:3196,y:110,w:128,h:164,src:"photos/03.jpg",c:"2026 trip to Switzerland"},
+  {x:3290,y:292,w:78,h:104,src:"photos/04.jpg",c:"An old memory"},
+  {x:3122,y:292,w:150,h:104,src:"photos/05.jpg",c:"The presidio"},
+  {x:3342,y:110,w:200,h:156,src:"photos/06.jpg",c:"My favorite beach at home"},
+  {x:4648,y:116,w:140,h:108,src:"photos/07.jpg",c:"Spot I ski every year"},           // above desk shelf (books stand in front)
+  {x:4806,y:120,w:130,h:100,src:"photos/08.jpg",c:"My dog at the beach"},
+  {x:5215,y:150,w:168,h:240,src:"photos/09.jpg",c:"My friend on our trip to NYC"},
+  {x:5396,y:226,w:160,h:120,src:"photos/10.jpg",c:"My favorite gallery in London"},
+  {x:5062,y:416,w:90,h:64,src:"photos/desk.jpg",c:"Me and my family",z:"front"}, // framed photo standing on the desk
 ];
 
 // Window. Curtains start open; clicking anywhere on the window closes/opens them and the next open shows the next view:
-// london -> the woods -> san francisco -> boston -> (repeat). `start` = index of the first view.
+// london -> lake tahoe -> san francisco -> boston -> (repeat). `start` = index of the first view.
 const WINDOWS = [
   {x:4156,y:126,w:368,h:318,start:0},   // desk window
 ];
 
-// Clickable objects: replace the text with the real story behind each thing.
+// Clickable objects. t = name, d = description, hint = what clicking does (shown underneath).
+// Leave out d for a title with no description.
 const HOTSPOTS = [
-  {x:140,y:370,w:170,h:250,t:"fridge",d:"What's on it, what's in it, what it says about you."},
-  {x:960,y:395,w:100,h:65,t:"pot on the stove",d:"The thing you cook when no one's watching."},
-  {x:428,y:362,w:124,h:94,t:"sink",d:"Placeholder.",act:"water"},
-  {x:632,y:386,w:116,h:70,t:"fruit bowl",d:"Kiwis, bananas, pears. Click to look from above.",act:"bowl"},
-  {x:1310,y:150,w:180,h:330,t:"shelves",d:"Placeholder."},
-  {x:1386,y:346,w:50,h:36,t:"camera",d:"Placeholder. Click to pick it up.",act:"camera"},
-  {x:1800,y:495,w:360,h:125,t:"dining table",d:"Who sits here? What gets eaten?"},
-  {x:1930,y:394,w:66,h:70,t:"flowers",d:"Placeholder.",act:"petal"},
-  {x:1925,y:340,w:110,h:50,t:"lamp",d:"Placeholder."},
-  {x:2265,y:240,w:170,h:380,t:"fig tree",d:"Placeholder.",act:"fig"},
-  {x:2455,y:250,w:160,h:370,t:"skis",d:"Placeholder.",act:"skis"},
-  {x:2940,y:420,w:620,h:180,t:"couch",d:"Where you actually rest."},
-  {x:3590,y:474,w:170,h:146,t:"side table",d:"Placeholder."},
-  {x:3606,y:414,w:140,h:56,t:"record player",d:"Pick a record from the shelves. Click here to stop.",act:"turntable"},
-  {x:4700,y:432,w:58,h:48,t:"calendar",d:"Today."},
-  {x:4640,y:228,w:500,h:34,t:"shelf",d:"Books, objects, small things that matter."},
-  {x:5026,y:426,w:36,h:54,t:"coffee",d:"Placeholder."},
-  {x:4592,y:330,w:70,h:150,t:"bamboo",d:"Placeholder. Click to rustle the leaves.",act:"bamboo"},
-  {x:4245,y:590,w:190,h:50,t:"dog bed",d:"Placeholder."},
-  {x:5536,y:462,w:66,h:158,t:"tennis racket",d:"Placeholder."},
-  {x:5496,y:588,w:40,h:32,t:"tennis balls",d:"Placeholder.",act:"balls"},
+  {x:328,y:396,w:96,h:62,t:"kettle",d:"Tea has a lot of meaning for me culturally, but is also something I’ve just grown up drinking"},
+  {x:960,y:395,w:100,h:65,t:"pot on the stove",d:"I love to cook!"},
+  {x:428,y:362,w:124,h:94,t:"sink",act:"water"},
+  {x:632,y:386,w:116,h:70,t:"fruit bowl",d:"Some fruit that I like.",hint:"Click to see up close.",act:"bowl"},
+  {x:1386,y:346,w:50,h:36,t:"camera",d:"My favorite way to take photos",hint:"Click to pick it up.",act:"camera"},
+  {x:1930,y:394,w:66,h:70,t:"flowers",act:"petal"},
+  {x:2265,y:240,w:170,h:380,t:"fig tree",act:"fig"},
+  {x:2455,y:250,w:160,h:370,t:"skis",d:"Skiing is one of my favorite activities, and has been a part of my life since I was young",act:"skis"},
+  {x:3606,y:414,w:140,h:56,t:"record player",d:"Pick a record from the shelves.",hint:"Click here to stop.",act:"turntable"},
+  {x:4700,y:432,w:58,h:48,t:"calendar",d:"A gift from my mother"},
+  {x:5026,y:426,w:36,h:54,t:"coffee",d:"From my favorite coffee shop to go to with friends"},
+  {x:4592,y:330,w:70,h:150,t:"bamboo",d:"Have always had bamboo in the house, and have kept that tradition ever since I moved away from home",act:"bamboo"},
+  {x:4245,y:590,w:190,h:50,t:"dog bed"},
+  {x:5536,y:462,w:66,h:158,t:"tennis racket",d:"One of my hobbies"},
+  {x:5496,y:588,w:40,h:32,t:"tennis balls",act:"balls"},
 ];
 
 /* ================================== */
@@ -355,11 +350,11 @@ function vBoston(g,w,h,t,sd){
   for(let i=0;i<4;i++){const bx=((hash(i,1,sd)*w+t*25*(.6+.3*(i%2)))%(w+30))-15,by2=by+(.25+.5*hash(i,2,sd))*(h-by);
     rct(g,bx-4,by2,9,2,.15);poly(g,[[bx,by2],[bx,by2-9],[bx+6,by2]],.99);poly(g,[[bx-1,by2],[bx-1,by2-6],[bx-5,by2]],.96)}
 }
-const VIEWS=[{n:'london',f:vLondon},{n:'the woods',f:vWoods},{n:'san francisco',f:vSF},{n:'boston',f:vBoston}];
+const VIEWS=[{n:'London',d:'2025-2026, my favorite city',f:vLondon},{n:'Lake Tahoe',d:'Feel equally at home in nature',f:vWoods},{n:'San Francisco',d:'Home',f:vSF},{n:'Boston',d:'Where I am now',f:vBoston}];
 
 const restart=(el,c)=>{el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c)};
-const cap=document.getElementById('cap'),capB=cap.querySelector('b'),capS=cap.querySelector('span');
-const showCap=(t,d)=>{capB.textContent=t;capS.textContent=d;cap.classList.add('show')};
+const cap=document.getElementById('cap'),capB=cap.querySelector('b'),capS=cap.querySelector('span'),capH=cap.querySelector('i');
+const showCap=(t,d,hint='')=>{capB.textContent=t||'';capB.style.display=t?'':'none';capS.textContent=d||'';capS.style.display=d?'':'none';capH.textContent=hint;capH.style.display=hint?'':'none';cap.classList.add('show')};
 
 /* discoveries: the meaningful interactions (not small effects like water or rustling leaves) */
 const DISCOVERIES={window:'the curtains',records:'the records',computer:'the computer',dog:'the dog',camera:'the camera',bowl:'the fruit bowl'};
@@ -389,7 +384,7 @@ WINDOWS.forEach((w,n)=>{
   const L_=mk('L',w.x-pad),R_=mk('R',w.x+w.w/2-2);
   const hit=document.createElement('div');hit.className='winhit';
   Object.assign(hit.style,{left:(w.x-pad-8)+'px',top:(w.y-34)+'px',width:(w.w+2*pad+16)+'px',height:(w.h+84)+'px'});back.appendChild(hit);
-  const label=()=>showCap('window · '+(w.open?VIEWS[w.cur].n:'curtains closed'),w.open?'Click anywhere on the window to draw the curtains.':'Click to open — a new view every time.');
+  const label=()=>w.open?showCap(VIEWS[w.cur].n,VIEWS[w.cur].d,'Click anywhere on the window to draw the curtains.'):showCap('','','Click to open the curtains: a new view every time.');
   hit.onmouseenter=label;hit.onmouseleave=()=>cap.classList.remove('show');
   hit.onclick=ev=>{ev.stopPropagation();if(dragged>6)return;
     discover('window');
@@ -408,7 +403,7 @@ PHOTOS.forEach((p,n)=>{
     if(p.h>100){const l=document.createElement('div');l.className='ph';l.textContent=String(n+1).padStart(2,'0');f.querySelector('.in').appendChild(l)}};
   const probe=new Image();
   probe.onload=()=>{f.classList.add('ascii');ac=asciiArt(probe,cv,iw,ih,iw,PHOTO_TONE)};   // one character per pixel
-  f.addEventListener('mouseenter',e=>ac&&ac.start(e));f.addEventListener('mousemove',e=>ac&&ac.move(e));f.addEventListener('mouseleave',()=>ac&&ac.stop());
+  f.addEventListener('mouseenter',e=>{ac&&ac.start(e);if(p.c)showCap('',p.c)});f.addEventListener('mousemove',e=>ac&&ac.move(e));f.addEventListener('mouseleave',()=>{ac&&ac.stop();cap.classList.remove('show')});
   probe.onerror=placeholder;probe.src=p.src;
   (p.z==='front'?front:back).appendChild(f);
 });
@@ -541,7 +536,7 @@ const albumEls=ALBUMS.map((a,n)=>{
     f.addEventListener('mouseenter',e=>ac&&ac.start(e));f.addEventListener('mousemove',e=>ac&&ac.move(e));f.addEventListener('mouseleave',()=>ac&&ac.stop())}
   else{f.innerHTML=`<svg class="cv" viewBox="0 0 100 100">${(COVERS[n]||(()=>R(0,0,100,100,'dt')))()}</svg><img alt="">`;const im=f.querySelector('img');
     im.onerror=()=>im.remove();im.src=a.src}
-  f.onmouseenter=()=>showCap(a.t,music.cur()===n?'Playing. Click to stop.':'Click to play it on the record player.');
+  f.onmouseenter=()=>showCap(a.t,a.a,music.cur()===n?'Playing. Click to stop.':'Click to play it on the record player.');
   f.onmouseleave=()=>cap.classList.remove('show');
   f.onclick=e=>{e.stopPropagation();if(dragged>6)return;music.cur()===n?music.stop():(music.play(n),discover('records'));f.onmouseenter()};
   back.appendChild(f);return f});
@@ -595,7 +590,7 @@ tIn.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')tIn.blur();
 HOTSPOTS.forEach(h=>{
   const d=document.createElement('div');d.className='hot';
   Object.assign(d.style,{left:h.x+'px',top:h.y+'px',width:h.w+'px',height:h.h+'px'});
-  const on=()=>{showCap(h.t,h.d);d.classList.add('on')};
+  const on=()=>{if(h.t||h.d)showCap(h.t,h.d,h.hint);d.classList.add('on')};
   const off=()=>{cap.classList.remove('show');d.classList.remove('on')};
   d.onmouseenter=on;d.onmouseleave=off;d.onclick=e=>{e.stopPropagation();if(dragged>6)return;on();if(ACTS[h.act])ACTS[h.act](e,h,d)};
   world.appendChild(d);
@@ -755,7 +750,6 @@ cs.setAttribute('viewBox','0 0 1000 640');
   <path d="M176 196 l60 0 M176 206 l30 0" stroke="#f5f2ec" stroke-width="1.5" opacity=".3" stroke-linecap="round"/>
   <g id="chud" style="display:none"><rect x="160" y="186" width="120" height="26" rx="3" fill="#1b1b1b" opacity=".75"/><text id="ccnt" class="cl" x="220" y="204" fill="#f5f2ec">01 / 05</text></g>
   <circle id="cled" class="o" cx="852" cy="132" r="5"/>
-  <text class="cl" x="152" y="545" text-anchor="start" opacity=".55">ROOM CAM / 001</text>
   ${btn('menu',672,170,84,38,'MENU')}${btn('disp',774,170,84,38,'DISP')}
   <circle class="o" cx="765" cy="326" r="92"/>
   ${arr('up',765,262,0)}${arr('right',829,326,90)}${arr('down',765,390,180)}${arr('left',701,326,270)}
@@ -768,13 +762,15 @@ const camSrc=CAMERA_PHOTOS.map((src,n)=>{const o={src:null};const ph=()=>{const 
     g.fillStyle='#1b1b1b';g.font='12px ui-monospace,Menlo,monospace';g.fillText(String(n+1).padStart(2,'0'),22,cv.height-18);o.src=cv.toDataURL()};
   const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');asciiArt(im,cv,468,332,170,PHOTO_TONE);o.src=cv.toDataURL()};im.onerror=ph;im.src=src;return o});
 let camPlay=false,camI=0;
-const camShow=()=>{chud.style.display=cimg.style.display=camPlay&&camSrc.length?'':'none';cled.setAttribute('class',camPlay?'s':'o');
+const camShow=()=>{cs.querySelectorAll('.cb').forEach(g=>g.classList.toggle('off',!camLive(g.dataset.k)));chud.style.display=cimg.style.display=camPlay&&camSrc.length?'':'none';cled.setAttribute('class',camPlay?'s':'o');
   if(!camPlay||!camSrc.length)return;const c=camSrc[camI];cimg.setAttribute('href',c.src||'');
   ccnt.textContent=`${String(camI+1).padStart(2,'0')} / ${String(camSrc.length).padStart(2,'0')}`};
-const camPress=k=>{const g=cs.querySelector(`.cb[data-k="${k}"]`);if(g){g.classList.add('pr');setTimeout(()=>g.classList.remove('pr'),140)}
+const camLive=k=>k==='play'||(camPlay&&(k==='left'||k==='right'));   // only ▶, and the side arrows once a photo is showing, do anything
+const camPress=k=>{if(!camLive(k))return;const g=cs.querySelector(`.cb[data-k="${k}"]`);if(g){g.classList.add('pr');setTimeout(()=>g.classList.remove('pr'),140)}
   if(k==='play'){camPlay=!camPlay;camShow()}
   else if(camPlay&&(k==='right'||k==='left')){camI=(camI+(k==='right'?1:-1)+camSrc.length)%camSrc.length;camShow()}};
 cs.addEventListener('pointerdown',e=>{const g=e.target.closest('.cb');if(g)camPress(g.dataset.k)});
+camShow();
 cam.addEventListener('click',e=>{if(!e.target.closest('#camg'))closeCam()});
 const camOn=()=>cam.classList.contains('on');
 const openCam=()=>{discover('camera');cam.classList.add('on');cap.classList.remove('show')};

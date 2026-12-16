@@ -103,7 +103,7 @@ svg#dogs{left:0;top:0;pointer-events:none;overflow:visible}
 #csvg{position:absolute;inset:6vh 6vw;width:88vw;height:88vh}
 #cclose{position:absolute;top:20px;right:24px;cursor:pointer;background:none;border:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;z-index:2}
 #cclose:hover{color:var(--accent)}
-#csvg .cb{cursor:pointer}#csvg .cb .bt{transition:fill .1s}
+#csvg .cb{cursor:pointer}#csvg .cb.off{cursor:default;pointer-events:none}#csvg .cb .bt{transition:fill .1s}
 #csvg .cb.pr .bt{fill:var(--ink)}#csvg .cb.pr .cl{fill:var(--bg)}#csvg .cb.pr{transform:translateY(2px)}
 #csvg .cb:hover .bt{stroke:var(--accent)}#csvg .cb.pr .ar{fill:var(--accent)}
 #csvg .ht{fill:transparent;stroke:none}
@@ -112,7 +112,7 @@ svg#dogs{left:0;top:0;pointer-events:none;overflow:visible}
   background-image:radial-gradient(circle,var(--ink) 1px,transparent 1.3px);background-size:26px 26px}
 #intro::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:.9}
 #intro.off{opacity:0;pointer-events:none}
-#intro .box{position:relative;max-width:420px;padding:0 24px;text-align:center}
+#intro .box{position:relative;max-width:680px;padding:0 24px;text-align:center}
 #intro h1{font:inherit;font-size:13px;letter-spacing:.16em;margin-bottom:22px}
 #intro p{text-transform:none;letter-spacing:.02em;font-size:13px;line-height:1.7;margin-bottom:30px}
 #intro button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);padding:11px 22px;cursor:pointer;transition:background .2s,color .2s}
@@ -140,6 +140,7 @@ svg#dogs{left:0;top:0;pointer-events:none;overflow:visible}
 @keyframes fmsg{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
 #cap.show{opacity:1}#cap b{color:var(--accent);font-weight:400;display:block}
 #cap span{text-transform:none;letter-spacing:.02em;font-size:12px}
+#cap i{display:block;font-style:normal;margin-top:6px;opacity:.55;text-transform:none;letter-spacing:.02em;font-size:12px}
 </style>
 </head>
 <body>
@@ -149,7 +150,7 @@ svg#dogs{left:0;top:0;pointer-events:none;overflow:visible}
 <div id="cam"><svg id="csvg" preserveAspectRatio="xMidYMid meet"></svg><button id="cclose">close ✕</button></div>
 <div id="intro"><div class="box"><p></p><button></button></div></div>
 <div id="title"><small>scroll →</small></div>
-<div id="cap"><b></b><span></span></div>
+<div id="cap"><b></b><span></span><i></i></div>
 <div id="found" aria-live="polite"><small>discovered</small><b></b><span></span></div>
 <script src="app.js"></script>
 </body>
