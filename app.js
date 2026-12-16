@@ -403,7 +403,7 @@ PHOTOS.forEach((p,n)=>{
     if(p.h>100){const l=document.createElement('div');l.className='ph';l.textContent=String(n+1).padStart(2,'0');f.querySelector('.in').appendChild(l)}};
   const probe=new Image();
   probe.onload=()=>{f.classList.add('ascii');ac=asciiArt(probe,cv,iw,ih,iw,PHOTO_TONE)};   // one character per pixel
-  f.addEventListener('mouseenter',e=>{ac&&ac.start(e);if(p.c)showCap('',p.c)});f.addEventListener('mousemove',e=>ac&&ac.move(e));f.addEventListener('mouseleave',()=>{ac&&ac.stop();cap.classList.remove('show')});
+  f.addEventListener('mouseenter',e=>{ac&&ac.start(e);if(p.c)showCap('photo',p.c)});f.addEventListener('mousemove',e=>ac&&ac.move(e));f.addEventListener('mouseleave',()=>{ac&&ac.stop();cap.classList.remove('show')});
   probe.onerror=placeholder;probe.src=p.src;
   (p.z==='front'?front:back).appendChild(f);
 });
