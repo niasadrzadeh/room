@@ -1,7 +1,7 @@
 /* ============ EDIT ME ============ */
 // Start screen, shown every time the page opens.
 const INTRO = {
-  text: "Hello! Welcome to the Room, a digital representation of me. Recently I’ve been thinking about how we can assign meaning to an object, or how seemingly arbitrary things can tell a person’s story when placed together. I’ve crafted this room with the intention of telling my story. The goal of the room is for you to explore: click around the room until you find something interesting. Not everything you click on will have meaning, but most are intentionally placed there and will tell you something about me. Enjoy!",
+  text: "Hello! Welcome to the Room, a digital representation of me. Recently I’ve been thinking about how we can assign meaning to an object, or how seemingly arbitrary things can tell a person’s story when placed together. I’ve crafted this room with the intention of telling my story. The goal of the room is for you to explore: click around the room until you find something interesting: there are eight notable interactions. Not everything you click on will have meaning, but most are intentionally placed there and will tell you something about me. Enjoy!",
   cta: "Enter",
 };
 
@@ -32,7 +32,7 @@ const PHOTOS = [
   {x:4648,y:116,w:140,h:108,src:"photos/07.jpg",c:"Spot I ski every year"},           // above desk shelf (books stand in front)
   {x:4806,y:120,w:130,h:100,src:"photos/08.jpg",c:"My dog at the beach"},
   {x:5215,y:150,w:168,h:240,src:"photos/09.jpg",c:"My friend on our trip to NYC"},
-  {x:5396,y:226,w:160,h:120,src:"photos/10.jpg",c:"My favorite gallery in London"},
+  {x:5396,y:226,w:160,h:120,src:"photos/10.jpg",c:"My favorite gallery in London, the White Cube"},
   {x:5062,y:416,w:90,h:64,src:"photos/desk.jpg",c:"Me and my family",z:"front"}, // framed photo standing on the desk
 ];
 
@@ -357,7 +357,7 @@ const cap=document.getElementById('cap'),capB=cap.querySelector('b'),capS=cap.qu
 const showCap=(t,d,hint='')=>{capB.textContent=t||'';capB.style.display=t?'':'none';capS.textContent=d||'';capS.style.display=d?'':'none';capH.textContent=hint;capH.style.display=hint?'':'none';cap.classList.add('show')};
 
 /* discoveries: the meaningful interactions (not small effects like water or rustling leaves) */
-const DISCOVERIES={window:'the curtains',records:'the records',computer:'the computer',dog:'the dog',camera:'the camera',bowl:'the fruit bowl'};
+const DISCOVERIES={dog:'the dog',window:'the curtains',bamboo:'the bamboo',camera:'the camera',skis:'the skis',records:'the records',computer:'the computer',balls:'the tennis ball'};
 const found=new Set(),foundEl=document.getElementById('found');
 function discover(k){if(found.has(k)||!DISCOVERIES[k])return;found.add(k);
   foundEl.querySelector('b').textContent=`${found.size} / ${Object.keys(DISCOVERIES).length}`;
@@ -578,12 +578,12 @@ front.appendChild(term);
 const tIn=term.querySelector('input'),tTx=term.querySelector('.tt'),tLine=term.querySelector('.tl');
 const typing=()=>document.activeElement===tIn;
 term.onmouseenter=()=>showCap('screen','Click to type a message.');term.onmouseleave=()=>cap.classList.remove('show');
-term.onclick=e=>{e.stopPropagation();if(dragged>6)return;tIn.focus()};
+term.onclick=e=>{e.stopPropagation();if(dragged>6)return;discover('computer');tIn.focus()};
 const idle=document.getElementById('idlecur');
 tIn.onfocus=()=>{term.classList.add('on');idle.style.display='none'};tIn.onblur=()=>{term.classList.remove('on');idle.style.display=''};
 tIn.oninput=()=>{tTx.textContent=tIn.value;term.classList.toggle('has',!!tIn.value)};
 tIn.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')tIn.blur();
-  if(e.key==='Enter'&&tIn.value.trim()){discover('computer');const g=tLine.cloneNode(true);g.classList.add('sent');g.querySelector('.ca')?.remove();term.appendChild(g);
+  if(e.key==='Enter'&&tIn.value.trim()){const g=tLine.cloneNode(true);g.classList.add('sent');g.querySelector('.ca')?.remove();term.appendChild(g);
     g.addEventListener('animationend',()=>g.remove());tIn.value='';tIn.oninput()}};
 
 /* hotspots */
@@ -601,11 +601,11 @@ const ACTS={
   bowl:()=>openZoom(),
   camera:()=>openCam(),
   turntable:()=>{music.cur()>=0?music.stop():music.play(music.last())},
-  bamboo:()=>restart(document.getElementById('bam'),'rustle'),
+  bamboo:()=>{discover('bamboo');restart(document.getElementById('bam'),'rustle')},
   fig:()=>restart(document.getElementById('fig'),'rustle'),
-  skis:()=>restart(document.getElementById('skis'),'cross'),
+  skis:()=>{discover('skis');restart(document.getElementById('skis'),'cross')},
   water:(()=>{let t=0;return()=>{const w=document.getElementById('water');w.classList.add('on');clearTimeout(t);t=setTimeout(()=>w.classList.remove('on'),4000)}})(),
-  balls:(()=>{let busy=0;return()=>{if(busy)return;busy=1;const b=document.getElementById('tball');   // top ball rolls off the stack, away, and back
+  balls:(()=>{let busy=0;return()=>{discover('balls');if(busy)return;busy=1;const b=document.getElementById('tball');   // top ball rolls off the stack, away, and back
     const k=(dx,dy,r,o,e='ease-in-out')=>({transform:`translate(${dx}px,${dy}px) rotate(${r}deg)`,offset:o,easing:e});
     b.animate([k(0,0,0,0,'ease-in'),k(-9,2.5,-70,.08,'linear'),k(-14.6,12.3,-120,.14,'ease-out'),k(-150,12.3,-1180,.5),k(-150,12.3,-1180,.62),k(-14.6,12.3,-120,.9,'ease-in'),k(-9,2.5,-70,.95,'ease-out'),k(0,0,0,1)],{duration:5200}).onfinish=()=>busy=0}})(),
   petal:(e,h,d)=>{   // a petal falls from the flower nearest the click and settles on the table
@@ -725,7 +725,7 @@ zs.addEventListener('pointermove',e=>{if(!hold)return;const p=zpt(e),o=hold.o,nx
 const release=()=>{if(!hold)return;hold.o.g.style.cursor='grab';hold=null};
 zs.addEventListener('pointerup',release);zs.addEventListener('pointercancel',release);
 zs.addEventListener('dblclick',e=>{const g=e.target.closest('.fr');if(!g)return;g.__o.rt+=40});
-const openZoom=()=>{discover('bowl');zoom.classList.add('on');cap.classList.remove('show');if(!zraf)zstep()};
+const openZoom=()=>{zoom.classList.add('on');cap.classList.remove('show');if(!zraf)zstep()};
 const closeZoom=()=>{zoom.classList.remove('on');cancelAnimationFrame(zraf);zraf=0};
 document.getElementById('zclose').onclick=closeZoom;
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeZoom();closeCam()}});
@@ -760,7 +760,7 @@ const cimg=cs.querySelector('#cimg'),cscr=cs.querySelector('#cscr'),chud=cs.quer
 const camSrc=CAMERA_PHOTOS.map((src,n)=>{const o={src:null};const ph=()=>{const cv=document.createElement('canvas');
     dither(cv,468,332,3,(u,v)=>.2+.65*sm(.3,.8,fbm(u*3+n*5,v*2.4,n+11)));const g=cv.getContext('2d');g.globalCompositeOperation='destination-over';g.fillStyle='#f5f2ec';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over';g.fillRect(14,cv.height-34,40,22);
     g.fillStyle='#1b1b1b';g.font='12px ui-monospace,Menlo,monospace';g.fillText(String(n+1).padStart(2,'0'),22,cv.height-18);o.src=cv.toDataURL()};
-  const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');asciiArt(im,cv,468,332,170,PHOTO_TONE);o.src=cv.toDataURL()};im.onerror=ph;im.src=src;return o});
+  const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');/* close-up screen is big: finer grid, softer tones */asciiArt(im,cv,468,332,340,{eq:.5,sharp:.6,gamma:.9});o.src=cv.toDataURL()};im.onerror=ph;im.src=src;return o});
 let camPlay=false,camI=0;
 const camShow=()=>{cs.querySelectorAll('.cb').forEach(g=>g.classList.toggle('off',!camLive(g.dataset.k)));chud.style.display=cimg.style.display=camPlay&&camSrc.length?'':'none';cled.setAttribute('class',camPlay?'s':'o');
   if(!camPlay||!camSrc.length)return;const c=camSrc[camI];cimg.setAttribute('href',c.src||'');
