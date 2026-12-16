@@ -1,7 +1,7 @@
 /* ============ EDIT ME ============ */
 // Start screen, shown every time the page opens.
 const INTRO = {
-  text: "Hello! Welcome to the Room, a digital representation of me. Recently I’ve been thinking about how we can assign meaning to an object, or how seemingly arbitrary things can tell a person’s story when placed together. The goal of the room is for you to explore: click around the room until you find something interesting. Not everything you click on will have meaning, but most are intentionally placed there and will tell you something about me. Enjoy!",
+  text: "Hello! Welcome to the Room, a digital representation of me. Recently I’ve been thinking about how we can assign meaning to an object, or how seemingly arbitrary things can tell a person’s story when placed together. I’ve crafted this room with the intention of telling my story. The goal of the room is for you to explore: click around the room until you find something interesting. Not everything you click on will have meaning, but most are intentionally placed there and will tell you something about me. Enjoy!",
   cta: "Enter",
 };
 
@@ -54,7 +54,7 @@ const HOTSPOTS = [
   {x:2265,y:240,w:170,h:380,t:"fig tree",act:"fig"},
   {x:2455,y:250,w:160,h:370,t:"skis",d:"Skiing is one of my favorite activities, and has been a part of my life since I was young",act:"skis"},
   {x:3606,y:414,w:140,h:56,t:"record player",d:"Pick a record from the shelves.",hint:"Click here to stop.",act:"turntable"},
-  {x:4700,y:432,w:58,h:48,t:"calendar",d:"A gift from my mother"},
+  {x:4700,y:432,w:58,h:48,t:"calendar",d:"A gift from family"},
   {x:5026,y:426,w:36,h:54,t:"coffee",d:"From my favorite coffee shop to go to with friends"},
   {x:4592,y:330,w:70,h:150,t:"bamboo",d:"Have always had bamboo in the house, and have kept that tradition ever since I moved away from home",act:"bamboo"},
   {x:4245,y:590,w:190,h:50,t:"dog bed"},
